@@ -37,6 +37,7 @@ interface State {
   toggleFastMode: () => void;
   restore: (id: string) => void;
   purgeExpired: () => void;
+  emptyTrash: () => void;
   reset: () => void;
 }
 
@@ -148,6 +149,12 @@ export const useSortStore = create<State>((set, get) => ({
     const now = Date.now();
     const cutoff = TRASH_DAYS * 24 * 60 * 60 * 1000;
     set({ trashed: get().trashed.filter((t) => now - new Date(t.trashedAt).getTime() < cutoff) });
+  },
+
+  emptyTrash: () => {
+    const { trashed, freedMB } = get();
+    const freed = trashed.reduce((sum, t) => sum + t.sizeMB, 0);
+    set({ trashed: [], freedMB: +(freedMB - freed).toFixed(1) });
   },
 
   reset: () => set({
