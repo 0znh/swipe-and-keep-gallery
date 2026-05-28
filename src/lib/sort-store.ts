@@ -151,6 +151,12 @@ export const useSortStore = create<State>((set, get) => ({
     set({ trashed: get().trashed.filter((t) => now - new Date(t.trashedAt).getTime() < cutoff) });
   },
 
+  emptyTrash: () => {
+    const { trashed, freedMB } = get();
+    const freed = trashed.reduce((sum, t) => sum + t.sizeMB, 0);
+    set({ trashed: [], freedMB: +(freedMB - freed).toFixed(1) });
+  },
+
   reset: () => set({
     queue: [...DEMO_MEDIA].sort(() => Math.random() - 0.5),
     index: 0, kept: [], trashed: [], favorites: new Set(), history: [], freedMB: 0,

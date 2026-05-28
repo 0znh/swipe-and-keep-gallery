@@ -10,6 +10,7 @@ interface Props {
 export function TrashSheet({ open, onClose }: Props) {
   const trashed = useSortStore((s) => s.trashed);
   const restore = useSortStore((s) => s.restore);
+  const emptyTrash = useSortStore((s) => s.emptyTrash);
 
   return (
     <AnimatePresence>
