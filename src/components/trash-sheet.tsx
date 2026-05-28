@@ -42,8 +42,19 @@ export function TrashSheet({ open, onClose }: Props) {
                   Suppression auto après {TRASH_DAYS_TOTAL} jours
                 </p>
               </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/15">
-                <Trash2 className="h-5 w-5 text-destructive" />
+              <div className="flex items-center gap-2">
+                {trashed.length > 0 && (
+                  <button
+                    onClick={emptyTrash}
+                    className="flex items-center gap-1.5 rounded-xl bg-destructive/15 px-3 py-2 text-xs font-semibold text-destructive active:scale-95 transition"
+                  >
+                    <Trash className="h-3.5 w-3.5" />
+                    Supprimer tout
+                  </button>
+                )}
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/15">
+                  <Trash2 className="h-5 w-5 text-destructive" />
+                </div>
               </div>
             </div>
 
