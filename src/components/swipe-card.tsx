@@ -15,9 +15,9 @@ interface Props {
 export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-300, 0, 300], [-18, 0, 18]);
-  const keepOpacity = useTransform(x, [40, 160], [0, 1]);
-  const trashOpacity = useTransform(x, [-160, -40], [1, 0]);
-  const dim = useTransform(x, [-300, 0, 300], [0.4, 0, 0.4]);
+  const keepOpacity = useTransform(x, [20, 80], [0, 1]);
+  const trashOpacity = useTransform(x, [-80, -20], [1, 0]);
+  const dim = useTransform(x, [-200, 0, 200], [0.35, 0, 0.35]);
 
   const [loaded, setLoaded] = useState(false);
   const favorites = useSortStore((s) => s.favorites);
@@ -32,10 +32,10 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
   }, [isTop, item.kind]);
 
   const handleEnd = (_: unknown, info: PanInfo) => {
-    const threshold = fast ? 80 : 120;
+    const threshold = fast ? 40 : 60;
     const velocity = info.velocity.x;
-    if (info.offset.x > threshold || velocity > 600) onDecision("kept");
-    else if (info.offset.x < -threshold || velocity < -600) onDecision("trashed");
+    if (info.offset.x > threshold || velocity > 250) onDecision("kept");
+    else if (info.offset.x < -threshold || velocity < -250) onDecision("trashed");
   };
 
   return (
