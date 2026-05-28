@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "motion/react";
-import { Trash2, RotateCcw, Sparkles } from "lucide-react";
+import { Trash2, RotateCcw, Sparkles, Trash } from "lucide-react";
 import { useSortStore, daysLeft, formatDate, TRASH_DAYS_TOTAL } from "@/lib/sort-store";
 
 interface Props {
