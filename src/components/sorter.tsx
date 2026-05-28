@@ -15,21 +15,27 @@ const FILTERS: { key: FilterKind; label: string; icon: typeof ImageIcon }[] = [
 ];
 
 export function Sorter() {
-  const current = useSortStore((s) => s.current());
-  const upcoming = useSortStore((s) => s.upcoming(2));
-  const visible = useSortStore((s) => s.visibleQueue());
+  const queue = useSortStore((s) => s.queue);
+  const index = useSortStore((s) => s.index);
+  const filter = useSortStore((s) => s.filter);
   const decide = useSortStore((s) => s.decide);
   const undo = useSortStore((s) => s.undo);
   const toggleFav = useSortStore((s) => s.toggleFavorite);
-  const filter = useSortStore((s) => s.filter);
   const setFilter = useSortStore((s) => s.setFilter);
   const fastMode = useSortStore((s) => s.fastMode);
   const toggleFast = useSortStore((s) => s.toggleFastMode);
   const historyLen = useSortStore((s) => s.history.length);
-  const total = useSortStore((s) => s.queue.length);
   const trashedCount = useSortStore((s) => s.trashed.length);
   const reset = useSortStore((s) => s.reset);
   const favorites = useSortStore((s) => s.favorites);
+
+  const visible = useMemo(() => {
+    const remaining = queue.slice(index);
+    return filter === "all" ? remaining : remaining.filter((m) => m.kind === filter);
+  }, [queue, index, filter]);
+  const current = visible[0];
+  const upcoming = useMemo(() => visible.slice(1, 3), [visible]);
+  const total = queue.length;
 
   const [trashOpen, setTrashOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
