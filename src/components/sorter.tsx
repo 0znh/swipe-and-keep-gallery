@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Heart, Trash2, X, Check, Undo2, BarChart3, Zap, Image as ImageIcon, Film, Smartphone, Layers } from "lucide-react";
 import { useSortStore, type FilterKind } from "@/lib/sort-store";
