@@ -37,6 +37,7 @@ interface State {
   toggleFastMode: () => void;
   restore: (id: string) => void;
   purgeExpired: () => void;
+  emptyTrash: () => void;
   reset: () => void;
 }
 
