@@ -132,10 +132,20 @@ export function Sorter() {
             </button>
           );
         })}
+        {native && (
+          <button
+            onClick={importFromGallery}
+            className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface/60 px-3.5 py-1.5 text-[12px] font-medium text-muted-foreground transition active:scale-95"
+          >
+            <FolderOpen className="h-3.5 w-3.5" />
+            Pellicule
+          </button>
+        )}
         <button
           onClick={toggleFast}
           className={cn(
-            "ml-auto flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition",
+            "flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition",
+            !native && "ml-auto",
             fastMode
               ? "border-[var(--color-favorite)] bg-[var(--color-favorite)]/15 text-[var(--color-favorite)]"
               : "border-border bg-surface/60 text-muted-foreground"
