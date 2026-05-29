@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Heart, Trash2, X, Check, Undo2, BarChart3, Zap, Image as ImageIcon, Film, Smartphone, Layers } from "lucide-react";
+import { Heart, Trash2, X, Check, Undo2, BarChart3, Zap, Image as ImageIcon, Film, Smartphone, Layers, FolderOpen } from "lucide-react";
 import { useSortStore, type FilterKind } from "@/lib/sort-store";
 import { SwipeCard } from "@/components/swipe-card";
 import { TrashSheet } from "@/components/trash-sheet";
 import { StatsSheet } from "@/components/stats-sheet";
+import { isNative, pickFromGallery } from "@/lib/native-gallery";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const FILTERS: { key: FilterKind; label: string; icon: typeof ImageIcon }[] = [
@@ -27,7 +29,20 @@ export function Sorter() {
   const historyLen = useSortStore((s) => s.history.length);
   const trashedCount = useSortStore((s) => s.trashed.length);
   const reset = useSortStore((s) => s.reset);
+  const loadQueue = useSortStore((s) => s.loadQueue);
   const favorites = useSortStore((s) => s.favorites);
+  const native = isNative();
+
+  const importFromGallery = async () => {
+    try {
+      const items = await pickFromGallery(50);
+      if (items.length === 0) return;
+      loadQueue(items);
+      toast.success(`${items.length} photo${items.length > 1 ? "s" : ""} importée${items.length > 1 ? "s" : ""}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Import impossible");
+    }
+  };
 
   const visible = useMemo(() => {
     const remaining = queue.slice(index);
