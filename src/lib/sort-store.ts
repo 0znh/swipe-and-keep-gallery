@@ -39,6 +39,7 @@ interface State {
   purgeExpired: () => void;
   emptyTrash: () => void;
   reset: () => void;
+  loadQueue: (items: MediaItem[]) => void;
 }
 
 const TRASH_DAYS = 30;
@@ -159,6 +160,11 @@ export const useSortStore = create<State>((set, get) => ({
 
   reset: () => set({
     queue: [...DEMO_MEDIA].sort(() => Math.random() - 0.5),
+    index: 0, kept: [], trashed: [], favorites: new Set(), history: [], freedMB: 0,
+  }),
+
+  loadQueue: (items) => set({
+    queue: items,
     index: 0, kept: [], trashed: [], favorites: new Set(), history: [], freedMB: 0,
   }),
 }));
