@@ -1,113 +1,41 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { ImageIcon, ShieldCheck } from "lucide-react";
+import { useEffect } from "react";
+import { ImageIcon, LoaderCircle, ShieldCheck } from "lucide-react";
 import { Sorter } from "@/components/sorter";
-import { useSortStore } from "@/lib/sort-store";
+import { initializeGallery, useSortStore } from "@/lib/sort-store";
+import { GalleryImport } from "@/components/gallery-import";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Swipe & Trier — galerie premium" },
-      { name: "description", content: "Trie ta galerie d'un swipe. Corbeille 30 jours, favoris, statistiques et animations fluides." },
-      { property: "og:title", content: "Swipe & Trier" },
-      { property: "og:description", content: "L'app premium pour nettoyer ta galerie en swipant." },
+      { title: "SwipePhoto — mes photos et vidéos" },
+      { name: "description", content: "Triez vos photos et vidéos personnelles sur votre appareil, avec favoris et corbeille locale." },
+      { property: "og:title", content: "SwipePhoto — mes photos et vidéos" },
+      { property: "og:description", content: "Votre galerie personnelle, triée localement avec favoris et corbeille." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Index,
 });
 
 function Index() {
-  const [granted, setGranted] = useState(false);
-  const purgeExpired = useSortStore((s) => s.purgeExpired);
-
+  const ready = useSortStore((s) => s.ready);
+  const hasMedia = useSortStore((s) => s.queue.length + s.kept.length + s.trashed.length > 0);
+  const storageError = useSortStore((s) => s.storageError);
   useEffect(() => {
-    purgeExpired();
-  }, [purgeExpired]);
-
-  return (
-    <>
-      <AnimatePresence mode="wait">
-        {!granted ? (
-          <PermissionScreen key="perm" onGrant={() => setGranted(true)} />
-        ) : (
-          <motion.div
-            key="app"
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-          >
-            <Sorter />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
-  );
-}
-
-function PermissionScreen({ onGrant }: { onGrant: () => void }) {
-  return (
-    <motion.div
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.02 }}
-      transition={{ duration: 0.4 }}
-      className="mx-auto flex h-[100dvh] max-w-md flex-col items-center justify-between px-6 pb-10 pt-[max(env(safe-area-inset-top),3rem)]"
-    >
-      <div className="flex flex-1 flex-col items-center justify-center text-center">
-        <motion.div
-          initial={{ scale: 0.7, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 200, damping: 18, delay: 0.1 }}
-          className="relative"
-        >
-          <div className="absolute inset-0 -z-10 rounded-[3rem] bg-foreground/10 blur-3xl" />
-          <div className="flex h-28 w-28 items-center justify-center rounded-[2rem] bg-gradient-to-br from-surface-elevated to-surface shadow-[var(--shadow-card)]">
-            <ImageIcon className="h-12 w-12 text-foreground/80" strokeWidth={1.4} />
-          </div>
-        </motion.div>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25, duration: 0.5 }}
-          className="mt-10 text-balance text-4xl font-semibold tracking-[-0.02em]"
-        >
-          Trie ta galerie<br />d'un seul swipe.
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.5 }}
-          className="mt-4 max-w-xs text-balance text-[15px] leading-relaxed text-muted-foreground"
-        >
-          Swipe à droite pour garder, à gauche pour mettre à la corbeille.
-          Récupérable pendant 30 jours.
-        </motion.p>
-      </div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5, duration: 0.5 }}
-        className="w-full"
-      >
-        <div className="mb-4 flex items-center gap-3 rounded-2xl glass px-4 py-3">
-          <ShieldCheck className="h-5 w-5 shrink-0 text-success" />
-          <p className="text-[12px] leading-snug text-muted-foreground">
-            Démo avec une galerie d'exemple. Aucun fichier de ton appareil n'est lu.
-          </p>
-        </div>
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          onClick={onGrant}
-          className="w-full rounded-2xl bg-foreground py-4 text-[15px] font-semibold text-primary-foreground transition"
-        >
-          Lancer la démo
-        </motion.button>
-        <p className="mt-3 text-center text-[11px] text-muted-foreground">
-          Tip : flèches ← → au clavier, F pour favori, Z pour annuler
-        </p>
-      </motion.div>
-    </motion.div>
-  );
+    void initializeGallery();
+    const onFocus = () => useSortStore.getState().purgeExpired();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, []);
+  if (!ready) return <div className="flex min-h-dvh items-center justify-center"><LoaderCircle className="animate-spin text-muted-foreground" aria-label="Chargement de la galerie" /></div>;
+  if (hasMedia) return <Sorter />;
+  return <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 px-6 py-10 text-center">
+    <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-2xl bg-surface-elevated"><ImageIcon className="h-12 w-12 text-foreground" /></div>
+    <div><h1 className="text-4xl font-semibold">SwipePhoto</h1><h2 className="mt-4 text-xl font-medium">Mes photos et vidéos</h2></div>
+    <GalleryImport />
+    <div className="flex items-start gap-3 text-left"><ShieldCheck className="h-5 w-5 shrink-0 text-success" /><p className="text-xs leading-relaxed text-muted-foreground">Vos fichiers restent sur cet appareil. La corbeille concerne les copies importées ; les originaux de votre galerie ne sont pas supprimés.</p></div>
+    {storageError && <p role="alert" className="text-sm text-destructive">{storageError}</p>}
+  </main>;
 }

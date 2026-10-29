@@ -1,182 +1,123 @@
 import { create } from "zustand";
-import { DEMO_MEDIA, type MediaItem, type MediaKind } from "./demo-media";
+import type { MediaItem, MediaKind } from "./media";
+import { readGallery, saveGallery, type GallerySnapshot } from "./gallery-storage";
 
 export type Decision = "kept" | "trashed";
-export type FilterKind = "all" | "photo" | "video" | "screenshot";
-
-export interface TrashedItem extends MediaItem {
-  trashedAt: string;
-}
-
-interface HistoryEntry {
-  item: MediaItem;
-  decision: Decision;
+export type FilterKind = "all" | MediaKind;
+export interface TrashedItem extends MediaItem { trashedAt: string }
+interface State extends Omit<GallerySnapshot, "favorites"> {
   index: number;
-  wasFavorite: boolean;
-}
-
-interface State {
-  queue: MediaItem[];
-  index: number;
-  kept: MediaItem[];
-  trashed: TrashedItem[];
   favorites: Set<string>;
-  history: HistoryEntry[];
-  filter: FilterKind;
-  fastMode: boolean;
-  freedMB: number;
-
+  ready: boolean;
+  storageError: string | null;
   current: () => MediaItem | undefined;
-  upcoming: (n?: number) => MediaItem[];
   visibleQueue: () => MediaItem[];
-
   decide: (decision: Decision) => void;
   toggleFavorite: (id?: string) => void;
   undo: () => void;
-  setFilter: (f: FilterKind) => void;
+  setFilter: (filter: FilterKind) => void;
   toggleFastMode: () => void;
   restore: (id: string) => void;
   purgeExpired: () => void;
   emptyTrash: () => void;
-  reset: () => void;
   loadQueue: (items: MediaItem[]) => void;
 }
-
-const TRASH_DAYS = 30;
+export const TRASH_DAYS_TOTAL = 30;
+const DAY = 24 * 60 * 60 * 1000;
 
 export const useSortStore = create<State>((set, get) => ({
-  queue: DEMO_MEDIA,
-  index: 0,
-  kept: [],
-  trashed: [],
-  favorites: new Set(),
-  history: [],
-  filter: "all",
-  fastMode: false,
-  freedMB: 0,
-
-  current: () => {
-    const { visibleQueue } = get();
-    return visibleQueue()[0];
-  },
-  upcoming: (n = 3) => get().visibleQueue().slice(1, 1 + n),
+  queue: [], index: 0, kept: [], trashed: [], favorites: new Set(), history: [],
+  filter: "all", fastMode: false, ready: false, storageError: null,
   visibleQueue: () => {
-    const { queue, index, filter } = get();
-    const remaining = queue.slice(index);
-    if (filter === "all") return remaining;
-    return remaining.filter((m) => m.kind === filter);
+    const { queue, filter } = get();
+    return filter === "all" ? queue : queue.filter((item) => item.kind === filter);
   },
-
+  current: () => get().visibleQueue()[0],
   decide: (decision) => {
-    const { queue, index, kept, trashed, history, favorites } = get();
-    const visible = get().visibleQueue();
-    const item = visible[0];
+    const state = get();
+    const item = state.current();
     if (!item) return;
-    const realIndex = queue.indexOf(item);
-    const wasFavorite = favorites.has(item.id);
-
-    if (decision === "kept") {
-      set({
-        kept: [...kept, item],
-        history: [...history, { item, decision, index: realIndex, wasFavorite }].slice(-50),
-      });
-    } else {
-      set({
-        trashed: [...trashed, { ...item, trashedAt: new Date().toISOString() }],
-        freedMB: +(get().freedMB + item.sizeMB).toFixed(1),
-        history: [...history, { item, decision, index: realIndex, wasFavorite }].slice(-50),
-      });
-      if (wasFavorite) {
-        const f = new Set(favorites);
-        f.delete(item.id);
-        set({ favorites: f });
-      }
-    }
-    // advance index past this item
-    set({ index: realIndex + 1 });
+    const favorites = new Set(state.favorites);
+    if (decision === "trashed") favorites.delete(item.id);
+    set({ queue: state.queue.filter((entry) => entry.id !== item.id), favorites,
+      kept: decision === "kept" ? [...state.kept, item] : state.kept,
+      trashed: decision === "trashed" ? [...state.trashed, { ...item, trashedAt: new Date().toISOString() }] : state.trashed,
+      history: [...state.history, { item, decision, index: state.queue.indexOf(item), wasFavorite: state.favorites.has(item.id) }].slice(-50) });
   },
-
   toggleFavorite: (id) => {
-    const cur = id ?? get().current()?.id;
-    if (!cur) return;
-    const f = new Set(get().favorites);
-    if (f.has(cur)) f.delete(cur);
-    else f.add(cur);
-    set({ favorites: f });
+    const target = id ?? get().current()?.id;
+    if (!target) return;
+    const favorites = new Set(get().favorites);
+    if (favorites.has(target)) favorites.delete(target); else favorites.add(target);
+    set({ favorites });
   },
-
   undo: () => {
-    const { history, kept, trashed, favorites } = get();
-    const last = history[history.length - 1];
+    const state = get();
+    const last = state.history.at(-1);
     if (!last) return;
-    if (last.decision === "kept") {
-      set({ kept: kept.filter((k) => k.id !== last.item.id) });
-    } else {
-      set({
-        trashed: trashed.filter((t) => t.id !== last.item.id),
-        freedMB: +(get().freedMB - last.item.sizeMB).toFixed(1),
-      });
-    }
-    if (last.wasFavorite) {
-      const f = new Set(favorites);
-      f.add(last.item.id);
-      set({ favorites: f });
-    }
-    set({
-      index: last.index,
-      history: history.slice(0, -1),
-    });
+    const queue = [...state.queue];
+    queue.splice(last.index, 0, last.item);
+    const favorites = new Set(state.favorites);
+    if (last.wasFavorite) favorites.add(last.item.id);
+    set({ queue, favorites, kept: state.kept.filter((item) => item.id !== last.item.id),
+      trashed: state.trashed.filter((item) => item.id !== last.item.id), history: state.history.slice(0, -1) });
   },
-
   setFilter: (filter) => set({ filter }),
   toggleFastMode: () => set({ fastMode: !get().fastMode }),
-
   restore: (id) => {
-    const { trashed, queue, index } = get();
-    const item = trashed.find((t) => t.id === id);
+    const state = get();
+    const item = state.trashed.find((entry) => entry.id === id);
     if (!item) return;
-    const { trashedAt, ...rest } = item;
+    const { trashedAt, ...media } = item;
     void trashedAt;
-    // Re-insert at current position so it appears next
-    const newQueue = [...queue.slice(0, index), rest, ...queue.slice(index)];
-    set({
-      trashed: trashed.filter((t) => t.id !== id),
-      queue: newQueue,
-      freedMB: +(get().freedMB - item.sizeMB).toFixed(1),
-    });
+    set({ queue: [media, ...state.queue], trashed: state.trashed.filter((entry) => entry.id !== id),
+      history: [], filter: "all" });
   },
-
   purgeExpired: () => {
-    const now = Date.now();
-    const cutoff = TRASH_DAYS * 24 * 60 * 60 * 1000;
-    set({ trashed: get().trashed.filter((t) => now - new Date(t.trashedAt).getTime() < cutoff) });
+    const state = get();
+    const trashed = state.trashed.filter((item) => Date.now() - new Date(item.trashedAt).getTime() < TRASH_DAYS_TOTAL * DAY);
+    if (trashed.length !== state.trashed.length) set({ trashed, history: [] });
   },
-
-  emptyTrash: () => {
-    const { trashed, freedMB } = get();
-    const freed = trashed.reduce((sum, t) => sum + t.sizeMB, 0);
-    set({ trashed: [], freedMB: +(freedMB - freed).toFixed(1) });
+  emptyTrash: () => set({ trashed: [], history: [] }),
+  loadQueue: (items) => {
+    const state = get();
+    const ids = new Set([...state.queue, ...state.kept, ...state.trashed].map((item) => item.id));
+    set({ queue: [...state.queue, ...items.filter((item) => !ids.has(item.id))], filter: "all" });
   },
-
-  reset: () => set({
-    queue: [...DEMO_MEDIA].sort(() => Math.random() - 0.5),
-    index: 0, kept: [], trashed: [], favorites: new Set(), history: [], freedMB: 0,
-  }),
-
-  loadQueue: (items) => set({
-    queue: items,
-    index: 0, kept: [], trashed: [], favorites: new Set(), history: [], freedMB: 0,
-  }),
 }));
 
-export function daysLeft(trashedAt: string) {
-  const ms = TRASH_DAYS * 24 * 60 * 60 * 1000 - (Date.now() - new Date(trashedAt).getTime());
-  return Math.max(0, Math.ceil(ms / (24 * 60 * 60 * 1000)));
+let initialized: Promise<void> | undefined;
+let writes = Promise.resolve();
+export function initializeGallery() {
+  if (initialized) return initialized;
+  initialized = (async () => {
+    try {
+      const snapshot = await readGallery();
+      if (snapshot) useSortStore.setState({ ...snapshot, favorites: new Set(snapshot.favorites) });
+    } catch {
+      useSortStore.setState({ storageError: "La sauvegarde locale est indisponible. Vérifiez l’espace disponible et les réglages de votre navigateur." });
+    }
+    useSortStore.setState({ ready: true });
+    useSortStore.subscribe((state, previous) => {
+      if (state.queue === previous.queue && state.kept === previous.kept && state.trashed === previous.trashed &&
+        state.history === previous.history && state.favorites === previous.favorites && state.filter === previous.filter && state.fastMode === previous.fastMode) return;
+      const retained = new Set([...state.queue, ...state.kept, ...state.trashed].map((item) => item.id));
+      const removed = [...previous.queue, ...previous.kept, ...previous.trashed].filter((item) => !retained.has(item.id));
+      const snapshot: GallerySnapshot = { queue: state.queue, kept: state.kept, trashed: state.trashed,
+        history: state.history, favorites: [...state.favorites], filter: state.filter, fastMode: state.fastMode };
+      writes = writes.then(() => saveGallery(snapshot, removed.map((item) => item.id))).then(() => {
+        for (const item of removed) URL.revokeObjectURL(item.url);
+        useSortStore.setState({ storageError: null });
+      }).catch(() => useSortStore.setState({ storageError: "Vos dernières actions n’ont pas pu être sauvegardées sur cet appareil." }));
+    });
+    useSortStore.getState().purgeExpired();
+  })();
+  return initialized;
 }
-
+export function daysLeft(trashedAt: string) {
+  return Math.max(0, Math.ceil((TRASH_DAYS_TOTAL * DAY - (Date.now() - new Date(trashedAt).getTime())) / DAY));
+}
 export function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
 }
-
-export const TRASH_DAYS_TOTAL = TRASH_DAYS;
 export type { MediaItem, MediaKind };

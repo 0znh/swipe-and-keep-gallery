@@ -1,34 +1,23 @@
-import { Capacitor } from "@capacitor/core";
-import { Camera, GalleryPhotos } from "@capacitor/camera";
-import type { MediaItem } from "./demo-media";
+import { fileKind, type MediaItem } from "./media";
+import { saveFiles } from "./gallery-storage";
 
-export const isNative = () => Capacitor.isNativePlatform();
-
-/**
- * Opens the native photo picker (iOS Photos / Android gallery) and returns
- * the user's selected images as MediaItem[] ready for the swipe queue.
- *
- * Note: iOS/Android only let the user pick a subset at a time — to truly
- * iterate over the full camera roll without a picker, a plugin like
- * @capacitor-community/media is required (different permission model).
- */
-export async function pickFromGallery(limit = 50): Promise<MediaItem[]> {
-  if (!isNative()) {
-    throw new Error("La pellicule n'est accessible que sur l'app iOS / Android.");
+// A system file input works in browsers and Capacitor WebViews and includes videos.
+// Its selected files are copies: it cannot remove the originals from Photos.
+export async function importGalleryFiles(files: File[], existingIds: Set<string>): Promise<MediaItem[]> {
+  const selected: { id: string; file: File; kind: MediaItem["kind"] }[] = [];
+  const seen = new Set(existingIds);
+  for (const file of files) {
+    const kind = fileKind(file);
+    if (!kind) continue;
+    const id = `${file.name}:${file.size}:${file.lastModified}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    selected.push({ id, file, kind });
   }
-
-  const result: GalleryPhotos = await Camera.pickImages({
-    quality: 80,
-    limit,
+  await saveFiles(selected);
+  return selected.map(({ id, file, kind }) => {
+    const url = URL.createObjectURL(file);
+    return { id, url, thumb: kind === "video" ? undefined : url, kind, name: file.name,
+      date: new Date(file.lastModified || Date.now()).toISOString(), sizeMB: file.size / (1024 * 1024) };
   });
-
-  return result.photos.map((p, i) => ({
-    id: `native-${Date.now()}-${i}`,
-    url: p.webPath ?? "",
-    thumb: p.webPath ?? "",
-    kind: "photo" as const,
-    name: `IMG_${i + 1}.${p.format ?? "jpg"}`,
-    date: new Date().toISOString(),
-    sizeMB: 0,
-  }));
 }
