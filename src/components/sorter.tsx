@@ -5,8 +5,8 @@ import { useSortStore, type FilterKind } from "@/lib/sort-store";
 import { SwipeCard } from "@/components/swipe-card";
 import { TrashSheet } from "@/components/trash-sheet";
 import { StatsSheet } from "@/components/stats-sheet";
-import { isNative, pickFromGallery } from "@/lib/native-gallery";
-import { toast } from "sonner";
+import { GalleryImport } from "@/components/gallery-import";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const FILTERS: { key: FilterKind; label: string; icon: typeof ImageIcon }[] = [
@@ -18,7 +18,6 @@ const FILTERS: { key: FilterKind; label: string; icon: typeof ImageIcon }[] = [
 
 export function Sorter() {
   const queue = useSortStore((s) => s.queue);
-  const index = useSortStore((s) => s.index);
   const filter = useSortStore((s) => s.filter);
   const decide = useSortStore((s) => s.decide);
   const undo = useSortStore((s) => s.undo);
@@ -28,29 +27,15 @@ export function Sorter() {
   const toggleFast = useSortStore((s) => s.toggleFastMode);
   const historyLen = useSortStore((s) => s.history.length);
   const trashedCount = useSortStore((s) => s.trashed.length);
-  const reset = useSortStore((s) => s.reset);
-  const loadQueue = useSortStore((s) => s.loadQueue);
+  const keptCount = useSortStore((s) => s.kept.length);
+  const storageError = useSortStore((s) => s.storageError);
   const favorites = useSortStore((s) => s.favorites);
-  const native = isNative();
-
-  const importFromGallery = async () => {
-    try {
-      const items = await pickFromGallery(50);
-      if (items.length === 0) return;
-      loadQueue(items);
-      toast.success(`${items.length} photo${items.length > 1 ? "s" : ""} importée${items.length > 1 ? "s" : ""}`);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Import impossible");
-    }
-  };
-
   const visible = useMemo(() => {
-    const remaining = queue.slice(index);
-    return filter === "all" ? remaining : remaining.filter((m) => m.kind === filter);
-  }, [queue, index, filter]);
+    return filter === "all" ? queue : queue.filter((m) => m.kind === filter);
+  }, [queue, filter]);
   const current = visible[0];
   const upcoming = useMemo(() => visible.slice(1, 3), [visible]);
-  const total = queue.length;
+  const total = queue.length + keptCount + trashedCount;
 
   const [trashOpen, setTrashOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
@@ -58,6 +43,7 @@ export function Sorter() {
   // Keyboard shortcuts for desktop testing
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (trashOpen || statsOpen || (e.target instanceof HTMLElement && e.target.matches("input,textarea,[contenteditable]"))) return;
       if (e.key === "ArrowRight") decide("kept");
       else if (e.key === "ArrowLeft") decide("trashed");
       else if (e.key.toLowerCase() === "z") undo();
@@ -65,22 +51,22 @@ export function Sorter() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [decide, undo, toggleFav]);
+  }, [decide, undo, toggleFav, trashOpen, statsOpen]);
 
-  const sorted = total - visible.length;
+  const sorted = keptCount + trashedCount;
   const progress = total === 0 ? 0 : sorted / total;
 
   return (
     <div className="relative mx-auto flex h-[100dvh] max-w-md flex-col overflow-hidden px-4 pb-6 pt-[max(env(safe-area-inset-top),1rem)]">
       {/* Top bar */}
       <div className="flex items-center justify-between pb-3">
-        <button
+        <Button variant="ghost" size="icon" title="Statistiques"
           onClick={() => setStatsOpen(true)}
           className="flex h-11 w-11 items-center justify-center rounded-2xl glass transition active:scale-95"
           aria-label="Statistiques"
         >
           <BarChart3 className="h-5 w-5" />
-        </button>
+        </Button>
 
         <div className="text-center">
           <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Galerie · Tri</div>
@@ -89,7 +75,8 @@ export function Sorter() {
           </div>
         </div>
 
-        <button
+        <GalleryImport compact />
+        <Button variant="ghost" size="icon" title="Corbeille"
           onClick={() => setTrashOpen(true)}
           className="relative flex h-11 w-11 items-center justify-center rounded-2xl glass transition active:scale-95"
           aria-label="Corbeille"
@@ -100,7 +87,7 @@ export function Sorter() {
               {trashedCount}
             </span>
           )}
-        </button>
+        </Button>
       </div>
 
       {/* Progress bar */}
@@ -117,9 +104,10 @@ export function Sorter() {
         {FILTERS.map((f) => {
           const active = filter === f.key;
           return (
-            <button
+            <Button variant="ghost" size="sm"
               key={f.key}
               onClick={() => setFilter(f.key)}
+              aria-pressed={active}
               className={cn(
                 "flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition",
                 active
@@ -129,23 +117,14 @@ export function Sorter() {
             >
               <f.icon className="h-3.5 w-3.5" />
               {f.label}
-            </button>
+            </Button>
           );
         })}
-        {native && (
-          <button
-            onClick={importFromGallery}
-            className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface/60 px-3.5 py-1.5 text-[12px] font-medium text-muted-foreground transition active:scale-95"
-          >
-            <FolderOpen className="h-3.5 w-3.5" />
-            Pellicule
-          </button>
-        )}
-        <button
+        <Button variant="ghost" size="sm" aria-pressed={fastMode}
           onClick={toggleFast}
           className={cn(
             "flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition",
-            !native && "ml-auto",
+            "ml-auto",
             fastMode
               ? "border-[var(--color-favorite)] bg-[var(--color-favorite)]/15 text-[var(--color-favorite)]"
               : "border-border bg-surface/60 text-muted-foreground"
@@ -153,11 +132,12 @@ export function Sorter() {
         >
           <Zap className={cn("h-3.5 w-3.5", fastMode && "fill-[var(--color-favorite)]")} />
           Rapide
-        </button>
+        </Button>
       </div>
 
       {/* Card stack */}
-      <div className="relative my-4 flex-1">
+      {storageError && <p role="alert" className="mt-2 text-xs text-destructive">{storageError}</p>}
+      <div className="relative my-4 min-h-0 flex-1">
         <AnimatePresence mode="popLayout">
           {current ? (
             [...upcoming].reverse().concat(current ? [current] : []).map((item, i, arr) => {
@@ -175,7 +155,7 @@ export function Sorter() {
               );
             })
           ) : (
-            <EmptyState onReset={reset} hasFavorites={favorites.size > 0} />
+            <EmptyState filtered={queue.length > 0} onShowAll={() => setFilter("all")} />
           )}
         </AnimatePresence>
       </div>
@@ -250,24 +230,22 @@ function ActionButton({
   }[variant];
 
   return (
-    <motion.button
-      whileTap={{ scale: 0.88 }}
-      transition={{ type: "spring", stiffness: 500, damping: 28 }}
+    <Button variant="ghost" size="icon" title={ariaLabel}
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
       className={cn(
-        "flex items-center justify-center rounded-full transition disabled:opacity-30",
+        "flex items-center justify-center rounded-full transition active:scale-90 disabled:opacity-30 [&_svg]:size-auto",
         sizeCls,
         variantCls
       )}
     >
       {children}
-    </motion.button>
+    </Button>
   );
 }
 
-function EmptyState({ onReset, hasFavorites }: { onReset: () => void; hasFavorites: boolean }) {
+function EmptyState({ filtered, onShowAll }: { filtered: boolean; onShowAll: () => void }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -277,18 +255,8 @@ function EmptyState({ onReset, hasFavorites }: { onReset: () => void; hasFavorit
       <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-success/20 to-success/5">
         <Check className="h-10 w-10 text-success" strokeWidth={2.2} />
       </div>
-      <h3 className="mt-5 text-2xl font-semibold tracking-tight">Tout est trié</h3>
-      <p className="mt-2 max-w-xs text-sm text-muted-foreground text-balance">
-        {hasFavorites
-          ? "Tes favoris sont sauvegardés. Tu peux recharger une nouvelle session de démo."
-          : "Beau travail. Tu peux relancer la galerie de démo quand tu veux."}
-      </p>
-      <button
-        onClick={onReset}
-        className="mt-6 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-primary-foreground transition active:scale-95"
-      >
-        Nouvelle session
-      </button>
+      <h3 className="my-5 text-2xl font-semibold">{filtered ? "Aucun média dans ce filtre" : "Tout est trié"}</h3>
+      {filtered ? <Button onClick={onShowAll}>Voir tous les médias</Button> : <GalleryImport />}
     </motion.div>
   );
 }

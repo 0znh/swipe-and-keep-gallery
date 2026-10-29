@@ -11,13 +11,13 @@ export function StatsSheet({ open, onClose }: Props) {
   const kept = useSortStore((s) => s.kept);
   const trashed = useSortStore((s) => s.trashed);
   const favorites = useSortStore((s) => s.favorites);
-  const freed = useSortStore((s) => s.freedMB);
+  const trashSize = trashed.reduce((sum, item) => sum + item.sizeMB, 0);
   const total = kept.length + trashed.length;
 
   const stats = [
     { label: "Triés", value: total, icon: Check, color: "var(--color-foreground)" },
     { label: "Gardés", value: kept.length, icon: Check, color: "var(--color-success)" },
-    { label: "Supprimés", value: trashed.length, icon: Trash2, color: "var(--color-destructive)" },
+    { label: "En corbeille", value: trashed.length, icon: Trash2, color: "var(--color-destructive)" },
     { label: "Favoris", value: favorites.size, icon: Heart, color: "var(--color-favorite)" },
   ];
 
@@ -62,11 +62,12 @@ export function StatsSheet({ open, onClose }: Props) {
                     <HardDrive className="h-5 w-5 text-success" />
                   </div>
                   <div>
-                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Espace libéré</div>
-                    <div className="text-xl font-semibold tabular-nums">{freed.toFixed(1)} Mo</div>
+                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Copies en corbeille</div>
+                    <div className="text-xl font-semibold tabular-nums">{trashSize.toFixed(1)} Mo</div>
                   </div>
                 </div>
               </div>
+              <p className="mt-4 text-xs text-muted-foreground">Aucun original n’est supprimé de la galerie du téléphone.</p>
             </div>
           </motion.div>
         </>
