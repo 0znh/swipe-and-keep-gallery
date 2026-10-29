@@ -40,19 +40,12 @@ export async function saveFiles(files: { id: string; file: File }[]) {
   await done;
 }
 
-export async function saveGallery(snapshot: GallerySnapshot) {
+export async function saveGallery(snapshot: GallerySnapshot, removedIds: string[] = []) {
   const db = await openDatabase();
   const transaction = db.transaction(["session", "files"], "readwrite");
   const done = completed(transaction);
   transaction.objectStore("session").put(snapshot, "current");
-  const retained = new Set([...snapshot.queue, ...snapshot.kept, ...snapshot.trashed].map((item) => item.id));
-  const cursor = transaction.objectStore("files").openKeyCursor();
-  cursor.onsuccess = () => {
-    const entry = cursor.result;
-    if (!entry) return;
-    if (!retained.has(String(entry.key))) transaction.objectStore("files").delete(entry.key);
-    entry.continue();
-  };
+  for (const id of removedIds) transaction.objectStore("files").delete(id);
   await done;
 }
 
