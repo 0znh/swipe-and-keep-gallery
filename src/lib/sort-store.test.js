@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { daysLeft, TRASH_DAYS_TOTAL, useSortStore } from "./sort-store";
-import { fileKind, type MediaItem } from "./media";
+import { fileKind } from "./media";
 
-const photo: MediaItem = { id: "photo", name: "personal.jpg", url: "blob:photo", date: "2026-10-29", kind: "photo", sizeMB: 2 };
-const video: MediaItem = { ...photo, id: "video", name: "personal.mp4", url: "blob:video", kind: "video", sizeMB: 8 };
+const photo = { id: "photo", name: "personal.jpg", url: "blob:photo", date: "2026-10-29", kind: "photo", sizeMB: 2 };
+const video = { ...photo, id: "video", name: "personal.mp4", url: "blob:video", kind: "video", sizeMB: 8 };
 beforeEach(() => useSortStore.setState({ queue: [], kept: [], trashed: [], history: [], favorites: new Set(), filter: "all", fastMode: false }));
 
 describe("personal gallery rules", () => {
