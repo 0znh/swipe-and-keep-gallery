@@ -1,4 +1,5 @@
 # Architecture
 - Personal media and sorting state stay device-local in IndexedDB; never upload private gallery files or replace them with hosted assets.
-- Use a shared system file selector for photos and videos on web and Capacitor; selection grants access to copies, not permission to delete originals.
+- Web and iOS use a system file selector for local copies; Android uses a local Capacitor MediaStore plugin with durable content URI references, so originals can be removed only through system confirmation.
 - The sorting queue contains only undecided media; decisions remove one item, and undo restores its exact position so filters cannot skip other media.
+- Only verified native deletions leave Android app trash; refused, inaccessible and failed items remain, and native trash never auto-expires because destructive operations require confirmation.
