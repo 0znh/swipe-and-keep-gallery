@@ -1,0 +1,41 @@
+import { Capacitor, registerPlugin } from "@capacitor/core";
+import type { MediaItem } from "./media";
+
+interface NativeAsset {
+  uri: string;
+  name: string;
+  timestamp: number;
+  size: number;
+  kind: "photo" | "video";
+}
+interface AndroidGalleryPlugin {
+  requestAccess(): Promise<{ access: "full" | "limited" | "denied" }>;
+  listMedia(options: { offset: number; limit: number }): Promise<{ items: NativeAsset[]; hasMore: boolean }>;
+  deleteMedia(options: { uris: string[] }): Promise<{ cancelled: boolean; deletedUris: string[] }>;
+}
+const AndroidGallery = registerPlugin<AndroidGalleryPlugin>("AndroidGallery");
+export const isAndroidGallery = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+export const nativeMediaUrl = (uri: string) => Capacitor.convertFileSrc(uri);
+
+export async function loadAndroidGallery(onBatch: (items: MediaItem[]) => void) {
+  const { access } = await AndroidGallery.requestAccess();
+  if (access === "denied") throw new Error("Autorisez l’accès aux photos et vidéos dans les paramètres Android, puis réessayez.");
+  let offset = 0;
+  let hasMore = true;
+  while (hasMore) {
+    const page = await AndroidGallery.listMedia({ offset, limit: 200 });
+    onBatch(page.items.map((asset) => {
+      const url = nativeMediaUrl(asset.uri);
+      return { id: `android:${asset.uri}`, nativeUri: asset.uri, url,
+        thumb: asset.kind === "video" ? undefined : url,
+        name: asset.name, date: new Date(asset.timestamp).toISOString(),
+        sizeMB: asset.size / (1024 * 1024),
+        kind: asset.kind === "photo" && /screenshot|capture.*cran/i.test(asset.name) ? "screenshot" : asset.kind };
+    }));
+    offset += page.items.length;
+    hasMore = page.hasMore && page.items.length > 0;
+  }
+  return access;
+}
+
+export const deleteAndroidOriginals = (uris: string[]) => AndroidGallery.deleteMedia({ uris });

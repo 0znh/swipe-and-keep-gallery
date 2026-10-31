@@ -1,4 +1,5 @@
 import type { MediaItem } from "./media";
+import { nativeMediaUrl } from "./android-gallery";
 
 export interface GallerySnapshot {
   queue: MediaItem[];
@@ -64,7 +65,7 @@ export async function readGallery(): Promise<GallerySnapshot | undefined> {
     if (blob instanceof Blob) urls.set(String(key), URL.createObjectURL(blob));
   });
   const hydrate = <T extends MediaItem>(items: T[]): T[] => items.flatMap((item) => {
-    const url = urls.get(item.id);
+    const url = item.nativeUri ? nativeMediaUrl(item.nativeUri) : urls.get(item.id);
     return url ? [{ ...item, url, thumb: item.kind === "video" ? undefined : url }] : [];
   });
   return { ...snapshot, queue: hydrate(snapshot.queue), kept: hydrate(snapshot.kept), trashed: hydrate(snapshot.trashed),

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { FolderOpen, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { importGalleryFiles } from "@/lib/native-gallery";
+import { isAndroidGallery, loadAndroidGallery } from "@/lib/android-gallery";
 import { useSortStore } from "@/lib/sort-store";
 import { toast } from "sonner";
 
@@ -9,6 +10,17 @@ export function GalleryImport({ compact = false }: { compact?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const ready = useSortStore((state) => state.ready);
+  const android = isAndroidGallery();
+  const choose = async () => {
+    if (!android) { input.current?.click(); return; }
+    setBusy(true);
+    try {
+      const access = await loadAndroidGallery((items) => useSortStore.getState().loadQueue(items));
+      if (access === "limited") toast.info("Seules les photos et vidéos autorisées sont affichées.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Impossible de charger la galerie Android.");
+    } finally { setBusy(false); }
+  };
   return <>
     <input ref={input} type="file" accept="image/*,video/*,.heic,.heif,.mov,.m4v" multiple className="hidden"
       aria-label="Photos et vidéos de la galerie"
@@ -29,11 +41,11 @@ export function GalleryImport({ compact = false }: { compact?: boolean }) {
           toast.error("Import impossible. Vérifiez l’espace disponible et sélectionnez moins de fichiers.");
         } finally { setBusy(false); }
       }} />
-    <Button disabled={busy || !ready} onClick={() => input.current?.click()} variant={compact ? "ghost" : "default"}
+    <Button disabled={busy || !ready} onClick={choose} variant={compact ? "ghost" : "default"}
       size={compact ? "icon" : "lg"} title="Choisir mes photos et vidéos" aria-label="Choisir mes photos et vidéos"
       className={compact ? "h-11 w-11 rounded-2xl glass" : "h-12 max-w-full whitespace-normal px-5"}>
       {busy ? <LoaderCircle className="animate-spin" /> : <FolderOpen />}
-      {!compact && (busy ? "Import en cours…" : "Choisir mes photos et vidéos")}
+      {!compact && (busy ? "Chargement en cours…" : android ? "Autoriser et charger ma galerie" : "Choisir mes photos et vidéos")}
     </Button>
   </>;
 }
