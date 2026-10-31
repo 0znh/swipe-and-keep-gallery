@@ -8,6 +8,7 @@ export interface MediaItem {
   name: string;
   date: string;
   sizeMB: number;
+  nativeUri?: string;
 }
 
 export function fileKind(file: Pick<File, "type" | "name">): MediaKind | undefined {

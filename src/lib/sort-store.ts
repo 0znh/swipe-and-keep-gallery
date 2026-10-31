@@ -20,6 +20,7 @@ interface State extends Omit<GallerySnapshot, "favorites"> {
   restore: (id: string) => void;
   purgeExpired: () => void;
   emptyTrash: () => void;
+  removeDeletedTrash: (ids: string[]) => void;
   loadQueue: (items: MediaItem[]) => void;
 }
 export const TRASH_DAYS_TOTAL = 30;
@@ -75,10 +76,18 @@ export const useSortStore = create<State>((set, get) => ({
   },
   purgeExpired: () => {
     const state = get();
-    const trashed = state.trashed.filter((item) => Date.now() - new Date(item.trashedAt).getTime() < TRASH_DAYS_TOTAL * DAY);
+    const trashed = state.trashed.filter((item) => item.nativeUri || Date.now() - new Date(item.trashedAt).getTime() < TRASH_DAYS_TOTAL * DAY);
     if (trashed.length !== state.trashed.length) set({ trashed, history: [] });
   },
-  emptyTrash: () => set({ trashed: [], history: [] }),
+  emptyTrash: () => {
+    const state = get();
+    state.removeDeletedTrash(state.trashed.filter((item) => !item.nativeUri).map((item) => item.id));
+  },
+  removeDeletedTrash: (ids) => {
+    const deleted = new Set(ids);
+    set((state) => ({ trashed: state.trashed.filter((item) => !deleted.has(item.id)),
+      history: state.history.filter((entry) => !deleted.has(entry.item.id)) }));
+  },
   loadQueue: (items) => {
     const state = get();
     const ids = new Set([...state.queue, ...state.kept, ...state.trashed].map((item) => item.id));

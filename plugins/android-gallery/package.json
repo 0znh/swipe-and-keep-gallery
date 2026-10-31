@@ -1,0 +1,6 @@
+{
+  "name": "@swipephoto/android-gallery",
+  "version": "1.0.0",
+  "main": "index.js",
+  "capacitor": { "android": { "src": "android" } }
+}
