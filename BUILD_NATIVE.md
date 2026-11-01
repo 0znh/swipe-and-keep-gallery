@@ -27,7 +27,7 @@ cd <ton-projet>
 bun install   # ou: npm install
 
 # 3. Build la version web
-bun run build
+npm run build:native
 
 # 4. Ajouter les plateformes natives (crée les dossiers /ios et /android)
 npx cap add ios
@@ -42,7 +42,7 @@ npx cap sync
 ## À chaque modification du code web
 
 ```bash
-bun run build
+npm run build:native
 npx cap sync
 ```
 
@@ -85,7 +85,7 @@ Les permissions Android et l’activité privée de confirmation sont déclarée
 
 ## Vérifications obligatoires sur Android
 
-Après récupération des changements : `npm install`, reconstruire les fichiers web, puis `npx cap sync android` et `npx cap open android` (ajouter la plateforme avec `npx cap add android` si elle n’existe pas).
+Après récupération des changements : `npm install`, `npm run build:native`, puis `npx cap sync android` et `npx cap open android` (ajouter la plateforme avec `npx cap add android` si elle n’existe pas). Le mode natif utilise le shell SPA TanStack, sans service Cloudflare dans l’APK. Capacitor prend `dist/client` ; vérifier que `dist/client/index.html` et les assets existent avant la synchronisation. Ce mode de compilation reste à valider sur votre ordinateur.
 
 Tester sur Android 11/12, 13 et 14+ : refus initial, accès complet, accès sélectionné, photo et vidéo lisibles, swipe vers corbeille, refus du dialogue système (corbeille intacte), acceptation (originaux absents de la galerie), révocation de permission pendant le parcours, nouvelle ouverture de l’app et suppression par lots. Tester aussi rotation/retour arrière et interruption du processus pendant la confirmation. Ces vérifications physiques et la compilation Java ne sont pas exécutables dans l’environnement Lovable sans SDK Android/JDK.
 
