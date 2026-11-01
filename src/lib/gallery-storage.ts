@@ -74,3 +74,19 @@ export async function readGallery(): Promise<GallerySnapshot | undefined> {
       return item ? [{ ...entry, item }] : [];
     }) };
 }
+
+export async function readAppearance(): Promise<"light" | "dark"> {
+  const db = await openDatabase();
+  const transaction = db.transaction("session", "readonly");
+  const request = transaction.objectStore("session").get("appearance");
+  await completed(transaction);
+  return request.result === "light" ? "light" : "dark";
+}
+
+export async function saveAppearance(theme: "light" | "dark") {
+  const db = await openDatabase();
+  const transaction = db.transaction("session", "readwrite");
+  const done = completed(transaction);
+  transaction.objectStore("session").put(theme, "appearance");
+  await done;
+}

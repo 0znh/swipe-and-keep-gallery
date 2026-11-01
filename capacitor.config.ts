@@ -3,7 +3,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const config: CapacitorConfig = {
   appId: "app.lovable.swipephoto",
   appName: "SwipePhoto",
-  webDir: "dist",
+  webDir: "dist/client",
   ios: {
     contentInset: "always",
   },

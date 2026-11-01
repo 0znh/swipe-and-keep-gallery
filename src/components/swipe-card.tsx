@@ -4,6 +4,7 @@ import { Heart, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSortStore, formatDate, type MediaItem } from "@/lib/sort-store";
 import { cn } from "@/lib/utils";
+import { formatMediaSize } from "@/lib/media";
 
 interface Props {
   item: MediaItem;
@@ -114,9 +115,9 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
         </div>}
 
         {/* Top gradient overlay */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/60 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-scrim/60 to-transparent" />
         {/* Bottom gradient overlay */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/70 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-scrim/85 to-transparent" />
 
         {/* Kind badge */}
         <div className="absolute left-4 top-4 flex items-center gap-2">
@@ -145,9 +146,9 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
 
         {/* File info */}
         <div className="absolute bottom-5 left-5 right-5">
-          <p className="truncate text-[15px] font-medium text-white drop-shadow">{item.name}</p>
-          <p className="text-[12px] text-white/65">
-            {formatDate(item.date)} · {item.sizeMB.toFixed(1)} Mo
+          <p className="truncate text-[15px] font-medium text-media-foreground drop-shadow">{item.name}</p>
+          <p className="mt-1 text-[13px] text-media-foreground/85">
+            {formatDate(item.date)} · {formatMediaSize(item.sizeMB)}
           </p>
         </div>
 
@@ -156,37 +157,25 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
           <>
             <motion.div
               style={{ opacity: keepOpacity }}
-              className="pointer-events-none absolute inset-0 flex items-start justify-start p-8"
+              className="pointer-events-none absolute inset-0 z-10 flex items-start justify-start px-6 pt-20"
             >
               <div
-                className="rotate-[-12deg] rounded-2xl border-2 px-5 py-2 text-2xl font-black uppercase tracking-wider"
-                style={{
-                  borderColor: "var(--color-success)",
-                  color: "var(--color-success)",
-                  background: "oklch(0.74 0.17 152 / 0.12)",
-                  boxShadow: "var(--shadow-glow-success)",
-                }}
+                className="rotate-[-12deg] rounded-lg border-2 border-success bg-background/90 px-4 py-2 text-2xl font-black uppercase text-success shadow-[var(--shadow-glow-success)]"
               >
                 Garder
               </div>
             </motion.div>
             <motion.div
               style={{ opacity: trashOpacity }}
-              className="pointer-events-none absolute inset-0 flex items-start justify-end p-8"
+              className="pointer-events-none absolute inset-0 z-10 flex items-start justify-end px-6 pt-20"
             >
               <div
-                className="rotate-[12deg] rounded-2xl border-2 px-5 py-2 text-2xl font-black uppercase tracking-wider"
-                style={{
-                  borderColor: "var(--color-destructive)",
-                  color: "var(--color-destructive)",
-                  background: "oklch(0.66 0.22 18 / 0.12)",
-                  boxShadow: "var(--shadow-glow-destructive)",
-                }}
+                className="rotate-[12deg] rounded-lg border-2 border-destructive bg-background/90 px-4 py-2 text-2xl font-black uppercase text-destructive shadow-[var(--shadow-glow-destructive)]"
               >
-                Corbeille
+                Supprimer
               </div>
             </motion.div>
-            <motion.div style={{ opacity: dim }} className="pointer-events-none absolute inset-0 bg-black" />
+            <motion.div style={{ opacity: dim }} className="pointer-events-none absolute inset-0 bg-scrim" />
           </>
         )}
       </div>

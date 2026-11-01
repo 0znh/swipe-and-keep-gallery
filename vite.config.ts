@@ -6,10 +6,12 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-export default defineConfig({
+export default (env: { command: "build" | "serve"; mode: string }) => defineConfig({
+  ...(env.mode === "native" ? { nitro: false as const } : {}),
   tanstackStart: {
+    ...(env.mode === "native" ? { spa: { enabled: true, prerender: { outputPath: "/index" } } } : {}),
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
   },
-});
+})(env);

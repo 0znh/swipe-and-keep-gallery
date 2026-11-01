@@ -62,12 +62,12 @@ export function StatsSheet({ open, onClose }: Props) {
                     <HardDrive className="h-5 w-5 text-success" />
                   </div>
                   <div>
-                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Copies en corbeille</div>
+                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{trashed.some((item) => item.nativeUri) ? "Volume en corbeille" : "Copies en corbeille"}</div>
                     <div className="text-xl font-semibold tabular-nums">{trashSize.toFixed(1)} Mo</div>
                   </div>
                 </div>
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">Aucun original n’est supprimé de la galerie du téléphone.</p>
+              <p className="mt-4 text-xs text-muted-foreground">{trashed.some((item) => item.nativeUri) ? "Les originaux sont supprimés uniquement après confirmation dans Android." : "Aucun original n’est supprimé de la galerie du téléphone."}</p>
             </div>
           </motion.div>
         </>

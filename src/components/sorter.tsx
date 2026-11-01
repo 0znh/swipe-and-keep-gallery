@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Heart, Trash2, X, Check, Undo2, BarChart3, Zap, Image as ImageIcon, Film, Smartphone, Layers, FolderOpen } from "lucide-react";
+import { Heart, Trash2, X, Check, Undo2, BarChart3, Zap, Image as ImageIcon, Film, Smartphone, Layers, Settings } from "lucide-react";
 import { useSortStore, type FilterKind } from "@/lib/sort-store";
 import { SwipeCard } from "@/components/swipe-card";
 import { TrashSheet } from "@/components/trash-sheet";
@@ -8,6 +8,7 @@ import { StatsSheet } from "@/components/stats-sheet";
 import { GalleryImport } from "@/components/gallery-import";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SettingsSheet } from "@/components/settings-sheet";
 
 const FILTERS: { key: FilterKind; label: string; icon: typeof ImageIcon }[] = [
   { key: "all", label: "Tout", icon: Layers },
@@ -39,11 +40,12 @@ export function Sorter() {
 
   const [trashOpen, setTrashOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   // Keyboard shortcuts for desktop testing
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (trashOpen || statsOpen || (e.target instanceof HTMLElement && e.target.matches("input,textarea,[contenteditable]"))) return;
+      if (trashOpen || statsOpen || settingsOpen || (e.target instanceof HTMLElement && e.target.matches("input,textarea,[contenteditable]"))) return;
       if (e.key === "ArrowRight") decide("kept");
       else if (e.key === "ArrowLeft") decide("trashed");
       else if (e.key.toLowerCase() === "z") undo();
@@ -51,7 +53,7 @@ export function Sorter() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [decide, undo, toggleFav, trashOpen, statsOpen]);
+  }, [decide, undo, toggleFav, trashOpen, statsOpen, settingsOpen]);
 
   const sorted = keptCount + trashedCount;
   const progress = total === 0 ? 0 : sorted / total;
@@ -76,6 +78,7 @@ export function Sorter() {
         </div>
 
         <GalleryImport compact />
+        <Button variant="ghost" size="icon" title="Paramètres" aria-label="Paramètres" onClick={() => setSettingsOpen(true)} className="h-11 w-11 rounded-2xl glass"><Settings className="h-5 w-5" /></Button>
         <Button variant="ghost" size="icon" title="Corbeille"
           onClick={() => setTrashOpen(true)}
           className="relative flex h-11 w-11 items-center justify-center rounded-2xl glass transition active:scale-95"
@@ -204,6 +207,7 @@ export function Sorter() {
 
       <TrashSheet open={trashOpen} onClose={() => setTrashOpen(false)} />
       <StatsSheet open={statsOpen} onClose={() => setStatsOpen(false)} />
+      <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </div>
   );
 }
