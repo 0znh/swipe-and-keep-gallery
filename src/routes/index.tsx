@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { ImageIcon, LoaderCircle, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ImageIcon, LoaderCircle, ShieldCheck, Settings } from "lucide-react";
 import { Sorter } from "@/components/sorter";
 import { initializeGallery, useSortStore } from "@/lib/sort-store";
 import { GalleryImport } from "@/components/gallery-import";
 import { isAndroidGallery, loadAndroidGallery } from "@/lib/android-gallery";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { SettingsSheet } from "@/components/settings-sheet";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -22,6 +24,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const ready = useSortStore((s) => s.ready);
   const hasMedia = useSortStore((s) => s.queue.length + s.kept.length + s.trashed.length > 0);
   const storageError = useSortStore((s) => s.storageError);
@@ -42,10 +45,12 @@ function Index() {
   if (!ready) return <div className="flex min-h-dvh items-center justify-center"><LoaderCircle className="animate-spin text-muted-foreground" aria-label="Chargement de la galerie" /></div>;
   if (hasMedia) return <Sorter />;
   return <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 px-6 py-10 text-center">
+    <Button variant="ghost" size="icon" className="absolute right-5 top-5" aria-label="Paramètres" title="Paramètres" onClick={() => setSettingsOpen(true)}><Settings /></Button>
     <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-2xl bg-surface-elevated"><ImageIcon className="h-12 w-12 text-foreground" /></div>
     <div><h1 className="text-4xl font-semibold">SwipePhoto</h1><h2 className="mt-4 text-xl font-medium">Mes photos et vidéos</h2></div>
     <GalleryImport />
     <div className="flex items-start gap-3 text-left"><ShieldCheck className="h-5 w-5 shrink-0 text-success" /><p className="text-xs leading-relaxed text-muted-foreground">{isAndroidGallery() ? "Vos médias restent sur cet appareil. La suppression des originaux demande votre confirmation dans Android." : "Vos fichiers restent sur cet appareil. La corbeille concerne les copies importées ; les originaux de votre galerie ne sont pas supprimés."}</p></div>
     {storageError && <p role="alert" className="text-sm text-destructive">{storageError}</p>}
+    <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
   </main>;
 }
