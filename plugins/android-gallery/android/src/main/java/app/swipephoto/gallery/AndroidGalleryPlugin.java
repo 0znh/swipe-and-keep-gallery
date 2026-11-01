@@ -36,6 +36,13 @@ import java.util.List;
 public class AndroidGalleryPlugin extends Plugin {
     private boolean deleting = false;
 
+    @Override protected void handleOnResume() {
+        super.handleOnResume();
+        if (!deleting) bridge.triggerWindowJSEvent("swipephoto-gallery-resume");
+    }
+
+    @PluginMethod public void checkAccess(PluginCall call) { permissionResult(call); }
+
     private boolean granted(String permission) {
         return ContextCompat.checkSelfPermission(getContext(), permission) == PackageManager.PERMISSION_GRANTED;
     }

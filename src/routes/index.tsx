@@ -39,8 +39,18 @@ function Index() {
       }
     });
     const onFocus = () => useSortStore.getState().purgeExpired();
+    const refreshAndroid = () => {
+      if (!isAndroidGallery()) return;
+      void loadAndroidGallery((items) => useSortStore.getState().loadQueue(items), false).catch((error) => {
+        toast.error(error instanceof Error ? error.message : "Accès galerie indisponible.");
+      });
+    };
     window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
+    window.addEventListener("swipephoto-gallery-resume", refreshAndroid);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("swipephoto-gallery-resume", refreshAndroid);
+    };
   }, []);
   if (!ready) return <div className="flex min-h-dvh items-center justify-center"><LoaderCircle className="animate-spin text-muted-foreground" aria-label="Chargement de la galerie" /></div>;
   if (hasMedia) return <Sorter />;

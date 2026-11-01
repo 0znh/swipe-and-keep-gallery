@@ -10,6 +10,7 @@ interface NativeAsset {
 }
 interface AndroidGalleryPlugin {
   requestAccess(): Promise<{ access: "full" | "limited" | "denied" }>;
+  checkAccess(): Promise<{ access: "full" | "limited" | "denied" }>;
   listMedia(options: { offset: number; limit: number }): Promise<{ items: NativeAsset[]; hasMore: boolean }>;
   deleteMedia(options: { uris: string[] }): Promise<{ cancelled: boolean; deletedUris: string[] }>;
 }
@@ -17,8 +18,15 @@ const AndroidGallery = registerPlugin<AndroidGalleryPlugin>("AndroidGallery");
 export const isAndroidGallery = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
 export const nativeMediaUrl = (uri: string) => Capacitor.convertFileSrc(uri);
 
-export async function loadAndroidGallery(onBatch: (items: MediaItem[]) => void) {
-  const { access } = await AndroidGallery.requestAccess();
+let loading: Promise<"full" | "limited"> | undefined;
+export function loadAndroidGallery(onBatch: (items: MediaItem[]) => void, requestPermission = true) {
+  if (loading) return loading;
+  loading = readAndroidGallery(onBatch, requestPermission).finally(() => { loading = undefined; });
+  return loading;
+}
+
+async function readAndroidGallery(onBatch: (items: MediaItem[]) => void, requestPermission: boolean) {
+  const { access } = await (requestPermission ? AndroidGallery.requestAccess() : AndroidGallery.checkAccess());
   if (access === "denied") throw new Error("Autorisez l’accès aux photos et vidéos dans les paramètres Android, puis réessayez.");
   let offset = 0;
   let hasMore = true;

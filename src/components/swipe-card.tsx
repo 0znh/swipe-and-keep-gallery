@@ -4,6 +4,7 @@ import { Heart, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSortStore, formatDate, type MediaItem } from "@/lib/sort-store";
 import { cn } from "@/lib/utils";
+import { formatMediaSize } from "@/lib/media";
 
 interface Props {
   item: MediaItem;
@@ -147,7 +148,7 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
         <div className="absolute bottom-5 left-5 right-5">
           <p className="truncate text-[15px] font-medium text-media-foreground drop-shadow">{item.name}</p>
           <p className="mt-1 text-[13px] text-media-foreground/85">
-            {formatDate(item.date)} · {item.sizeMB.toFixed(1)} Mo
+            {formatDate(item.date)} · {formatMediaSize(item.sizeMB)}
           </p>
         </div>
 
