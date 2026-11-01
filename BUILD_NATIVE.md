@@ -67,18 +67,27 @@ npx cap open android
 
 ## Sélection des photos et vidéos
 
-Le bouton « Choisir mes photos et vidéos » ouvre le sélecteur système via un champ de fichiers acceptant les images et vidéos. Aucun accès silencieux à toute la pellicule n’est demandé. Selon iOS/Android, le sélecteur propose Photos, la galerie ou les fichiers ; son comportement doit être vérifié sur les appareils ciblés.
+Sur **Android 11+**, le plugin local `@swipephoto/android-gallery` demande les permissions à l’ouverture et charge les photos et vidéos autorisées via MediaStore, par pages de 200 métadonnées. Les fichiers ne sont ni copiés ni envoyés en ligne. Android 13 utilise READ_MEDIA_IMAGES/READ_MEDIA_VIDEO ; Android 14+ accepte aussi l’accès à une sélection avec READ_MEDIA_VISUAL_USER_SELECTED. Un accès limité n’est jamais présenté comme un accès complet. Le bouton de galerie permet de redemander l’accès/actualiser. Android 10 et antérieur ne sont pas pris en charge par ce flux natif.
+
+Sur **web et iOS**, « Choisir mes photos et vidéos » conserve le sélecteur système et les copies locales. Aucun droit de suppression des originaux n’est obtenu.
 
 Les fichiers sélectionnés et les actions de tri sont conservés localement dans IndexedDB. Ils ne sont pas envoyés en ligne. L’import peut échouer si le stockage disponible est insuffisant ; importer des lots plus petits. Effacer les données de l’application ou du navigateur efface cette sauvegarde. Les formats HEIC/HEIF et certains codecs vidéo dépendent des capacités de l’appareil ; une erreur de lecture est affichée pour les formats non lisibles.
 
-Ce flux ne nécessite pas de permissions générales de lecture de toute la galerie ou d’écriture dans Photos. Ne pas ajouter READ_MEDIA_IMAGES/READ_MEDIA_VIDEO uniquement pour ce sélecteur. Si un futur plugin natif utilise PhotoKit/MediaStore, configurer les permissions et descriptions exigées par ce plugin séparément.
+Les permissions Android et l’activité privée de confirmation sont déclarées dans le manifeste du plugin et fusionnées lors de `npx cap sync android`. Le plugin local doit rester dans le dépôt avec sa dépendance `file:`. Aucun ajout manuel dans MainActivity n’est requis : Capacitor découvre la classe annotée. Les accès étendus photos/vidéos sont soumis à la politique Google Play ; préparer la déclaration d’usage correspondant au tri de galerie avant soumission.
 
 ## Corbeille et limites
 
-- La corbeille contient uniquement les copies importées, pendant 30 jours ; l’expiration est traitée à l’ouverture de l’app et à son retour au premier plan.
-- « Supprimer tout » demande confirmation et efface les copies locales de la corbeille et leur historique d’annulation.
-- Les originaux du téléphone ne sont jamais supprimés. Supprimer les originaux demanderait une intégration PhotoKit/MediaStore spécifique avec autorisation et confirmation système ; elle n’est pas implémentée.
-- Les statistiques affichent le volume des copies en corbeille, pas un faux espace libéré dans la pellicule.
+- Web/iOS : copies locales conservées 30 jours, effacées avec confirmation dans l’app ; originaux intacts.
+- Android : références aux originaux conservées dans la corbeille jusqu’à une suppression explicitement confirmée ; aucune suppression automatique à 30 jours.
+- « Supprimer tout » demande confirmation dans l’app, puis ouvre le **dialogue système Android** via MediaStore.createDeleteRequest, par lots de 500 maximum. Refus, erreur, accès révoqué ou résultat non vérifiable : médias conservés dans la corbeille. Seuls les identifiants vérifiés absents sont retirés, avec leur historique d’annulation. En accès limité, Android peut empêcher la vérification ; dans ce cas les références restent par prudence.
+- Le dialogue de suppression est une vraie suppression MediaStore, pas une promesse de restauration dans l’album « Supprimés récemment » du téléphone.
+- Les statistiques affichent le volume en corbeille, pas une estimation fictive d’espace libéré.
+
+## Vérifications obligatoires sur Android
+
+Après récupération des changements : `npm install`, reconstruire les fichiers web, puis `npx cap sync android` et `npx cap open android` (ajouter la plateforme avec `npx cap add android` si elle n’existe pas).
+
+Tester sur Android 11/12, 13 et 14+ : refus initial, accès complet, accès sélectionné, photo et vidéo lisibles, swipe vers corbeille, refus du dialogue système (corbeille intacte), acceptation (originaux absents de la galerie), révocation de permission pendant le parcours, nouvelle ouverture de l’app et suppression par lots. Tester aussi rotation/retour arrière et interruption du processus pendant la confirmation. Ces vérifications physiques et la compilation Java ne sont pas exécutables dans l’environnement Lovable sans SDK Android/JDK.
 
 ---
 
