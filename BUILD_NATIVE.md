@@ -95,3 +95,7 @@ Tester sur Android 11/12, 13 et 14+ : refus initial, accès complet, accès sél
 
 - **Lovable ne peut pas compiler l'`.ipa`** — Apple oblige une compilation sur macOS avec Xcode et un certificat de signature lié à ton compte Apple Developer. Aucun service cloud (Codemagic, EAS Build…) ne contourne le compte Apple payant.
 - La sélection, la lecture et la sauvegarde ont un parcours web testable ; la compilation native et les tests physiques iOS/Android restent nécessaires avant publication.
+
+## Dossier android déjà prêt
+
+Le dossier `android/` est inclus dans le projet avec les permissions galerie (photos, vidéos, accès sélectionné) et Android 11 minimum. Sur votre PC : `npm install`, `npm run build:native`, `npx cap sync android`, `npx cap open android`, puis Build APK. Ne pas relancer `npx cap add android`.
