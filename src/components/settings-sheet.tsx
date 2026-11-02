@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { initializeAppearance, useAppearance } from "@/lib/appearance";
 import { Capacitor } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
+import paypalQr from "@/assets/paypal-qr.png.asset.json";
 
 const PAYPAL_URL = "https://www.paypal.com/qrcodes/p2pqrc/S8XJRGHBE54T4";
 
@@ -38,6 +39,13 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
             event.preventDefault();
             void Browser.open({ url: PAYPAL_URL });
           }}><span className="flex items-center gap-2"><Heart className="size-4 text-favorite" />Me soutenir sur PayPal</span><ExternalLink className="size-4" /></a></Button>
+          <div className="mt-4 flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
+            <img src={paypalQr.url} alt="QR code PayPal de @zatyroxyt" className="size-24 shrink-0 rounded-xl" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold">PayPal : @zatyroxyt</p>
+              <p className="mt-1 text-xs text-muted-foreground">Scannez ce QR code depuis l'application PayPal, ou touchez le bouton ci-dessus pour me soutenir.</p>
+            </div>
+          </div>
         </div>
       </div>
     </motion.section>
