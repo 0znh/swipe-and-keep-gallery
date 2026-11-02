@@ -13,3 +13,8 @@
 # Media display and settings
 - [x] Show media date and size; show Supprimer/Garder stickers while swiping.
 - [x] Add settings with light/dark mode and the user's PayPal support link; verify persistence and mobile layout.
+
+# APK preparation
+- [x] Enlarge the PayPal QR code and verify it on a phone-sized screen (256px, loaded, no overflow).
+- [x] Provide a Windows preparation command and package the QR code into Android assets (download and PNG validation tested).
+- [x] Verify gallery safety tests (15 passing) and document APK compilation and remaining device checks.

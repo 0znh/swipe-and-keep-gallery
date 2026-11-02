@@ -1,5 +1,27 @@
 # Build SwipePhoto en app native iOS / Android
 
+## Préparer l’APK sur Windows (chemin conseillé)
+
+1. Dans GitHub : **Code → Download ZIP**, puis **Extraire tout**. Ouvrir le dossier qui contient `package.json` et `PREPARER_ANDROID.cmd`.
+2. Installer **Node.js 22 LTS ou plus récent** et **Android Studio**. Ouvrir Android Studio une première fois et terminer son installation du SDK. Installer Android SDK Platform 36 dans **SDK Manager** ; utiliser le JDK 21 pour Gradle.
+3. Double-cliquer sur **PREPARER_ANDROID.cmd**. Une connexion Internet est nécessaire pour télécharger les dépendances et le QR code. Le script installe les dépendances, compile la version embarquée, inclut le QR code pour qu’il fonctionne hors connexion, synchronise les plugins Android et ouvre Android Studio. En cas d’erreur, il s’arrête et laisse le message visible.
+4. Dans Android Studio, attendre la fin de **Gradle Sync**, sélectionner la variante **debug**, puis **Build → Generate App Bundles or APKs → Generate APKs** (selon la version : **Build APK(s)**).
+5. Récupérer `android/app/build/outputs/apk/debug/app-debug.apk`. Le transférer sur le téléphone Android 11+ et autoriser l’installation depuis cette source pour le tester.
+
+Alternative dans CMD, ouvert dans le dossier du projet :
+
+```bat
+npm install
+npm run android:prepare
+npm run android:open
+```
+
+Après chaque mise à jour récupérée depuis GitHub, refaire ces trois commandes. **Ne pas exécuter `npx cap add android` : le dossier Android existe déjà.** Utiliser `android:prepare` plutôt qu’une simple synchronisation pour inclure également le QR code.
+
+Le projet contient le plugin de galerie, les permissions Android et la confirmation système de suppression. Il ne contient pas encore un APK compilé ou signé. Les tests sur un vrai téléphone restent indispensables : accès complet/limité/refusé, lecture photo et vidéo, refus de suppression (corbeille intacte), acceptation (originaux supprimés), puis réouverture.
+
+Pour Google Play, générer un **Android App Bundle signé (.aab)** via **Build → Generate Signed App Bundle / APK** avec votre propre clé de signature. Conserver cette clé et ses mots de passe hors du dépôt ; la déclaration d’accès aux photos/vidéos et les informations de publication restent à compléter.
+
 Ce projet est une app web React **emballée avec Capacitor** pour générer un vrai `.ipa` (iOS) et `.apk` (Android).
 
 ## Prérequis
@@ -42,8 +64,7 @@ npx cap sync
 ## À chaque modification du code web
 
 ```bash
-npm run build:native
-npx cap sync
+npm run android:prepare
 ```
 
 ---
@@ -98,4 +119,4 @@ Tester sur Android 11/12, 13 et 14+ : refus initial, accès complet, accès sél
 
 ## Dossier android déjà prêt
 
-Le dossier `android/` est inclus dans le projet avec les permissions galerie (photos, vidéos, accès sélectionné) et Android 11 minimum. Sur votre PC : `npm install`, `npm run build:native`, `npx cap sync android`, `npx cap open android`, puis Build APK. Ne pas relancer `npx cap add android`.
+Le dossier `android/` est inclus dans le projet avec les permissions galerie (photos, vidéos, accès sélectionné) et Android 11 minimum. Sur votre PC : `npm install`, `npm run android:prepare`, `npm run android:open`, puis Generate APKs. Ne pas relancer `npx cap add android`.
