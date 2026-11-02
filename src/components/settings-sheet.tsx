@@ -3,6 +3,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { ExternalLink, Heart, Moon, Sun, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { initializeAppearance, useAppearance } from "@/lib/appearance";
+import { Capacitor } from "@capacitor/core";
+import { Browser } from "@capacitor/browser";
+
+const PAYPAL_URL = "https://www.paypal.com/qrcodes/p2pqrc/S8XJRGHBE54T4";
 
 export function AppearanceController() {
   const theme = useAppearance((state) => state.theme);
@@ -29,7 +33,11 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
           <Button variant={theme === "dark" ? "default" : "outline"} aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}><Moon /> Sombre</Button>
         </div>
         <div className="mt-8 border-t border-border pt-6">
-          <Button asChild variant="outline" className="w-full justify-between"><a href="https://www.paypal.com/qrcodes/p2pqrc/S8XJRGHBE54T4" target="_blank" rel="noopener noreferrer"><span className="flex items-center gap-2"><Heart className="size-4 text-favorite" />Me soutenir sur PayPal</span><ExternalLink className="size-4" /></a></Button>
+          <Button asChild variant="outline" className="w-full justify-between"><a href={PAYPAL_URL} target="_blank" rel="noopener noreferrer" onClick={(event) => {
+            if (!Capacitor.isNativePlatform()) return;
+            event.preventDefault();
+            void Browser.open({ url: PAYPAL_URL });
+          }}><span className="flex items-center gap-2"><Heart className="size-4 text-favorite" />Me soutenir sur PayPal</span><ExternalLink className="size-4" /></a></Button>
         </div>
       </div>
     </motion.section>
