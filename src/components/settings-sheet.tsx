@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { initializeAppearance, useAppearance } from "@/lib/appearance";
 import { Capacitor } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
+import paypalQr from "@/assets/paypal-qr.png.asset.json";
 
 const PAYPAL_URL = "https://www.paypal.com/qrcodes/p2pqrc/S8XJRGHBE54T4";
 
