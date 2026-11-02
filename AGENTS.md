@@ -5,3 +5,4 @@
 - Only verified native deletions leave Android app trash; refused, inaccessible and failed items remain, and native trash never auto-expires because destructive operations require confirmation.
 - Appearance is stored separately from sorting state in IndexedDB and applied via semantic CSS theme tokens; this preserves device-local preferences without uploading gallery data.
 - Capacitor packages the TanStack SPA shell from dist/client via build:native, with Nitro disabled only in native mode; hosted preview and production retain their existing server configuration.
+- Android preparation must package CDN asset pointers into matching paths under dist/client before Capacitor sync, so bundled support imagery works on the device without the hosted asset proxy; scripts under scripts/ run locally with Node, never inside the app server.
