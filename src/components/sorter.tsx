@@ -59,7 +59,7 @@ export function Sorter() {
   const progress = total === 0 ? 0 : sorted / total;
 
   return (
-    <div className="relative mx-auto flex h-[100dvh] w-full max-w-md flex-col md:max-w-2xl md:px-8 lg:max-w-3xl overflow-hidden px-4 pb-6 pt-[max(env(safe-area-inset-top),1rem)]">
+    <div className="relative mx-auto flex h-[100dvh] w-full max-w-md flex-col md:max-w-2xl md:px-8 lg:max-w-3xl overflow-hidden px-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] pt-[max(env(safe-area-inset-top),1rem)]">
       {/* Top bar */}
       <div className="flex items-center justify-between pb-3">
         <Button variant="ghost" size="icon" title="Statistiques"
