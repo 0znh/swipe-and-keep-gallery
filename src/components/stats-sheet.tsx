@@ -1,3 +1,4 @@
+import { useBackClose } from "@/lib/back-button";
 import { motion, AnimatePresence } from "motion/react";
 import { Check, Trash2, HardDrive, Heart } from "lucide-react";
 import { useSortStore } from "@/lib/sort-store";
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function StatsSheet({ open, onClose }: Props) {
+  useBackClose(open, onClose);
   const kept = useSortStore((s) => s.kept);
   const trashed = useSortStore((s) => s.trashed);
   const favorites = useSortStore((s) => s.favorites);

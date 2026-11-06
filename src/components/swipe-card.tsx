@@ -48,7 +48,7 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
   return (
     <motion.div
       className={cn(
-        "absolute inset-0 rounded-[2rem] overflow-hidden",
+        "absolute inset-0 rounded-[2rem] overflow-hidden will-change-transform [transform:translateZ(0)]",
         isTop ? "z-30 cursor-grab active:cursor-grabbing touch-none" : "pointer-events-none"
       )}
       style={{

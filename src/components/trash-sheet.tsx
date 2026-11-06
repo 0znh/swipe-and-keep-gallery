@@ -1,3 +1,4 @@
+import { useBackClose } from "@/lib/back-button";
 import { motion, AnimatePresence } from "motion/react";
 import { Trash2, RotateCcw, Sparkles, Trash } from "lucide-react";
 import { useSortStore, daysLeft, formatDate, TRASH_DAYS_TOTAL } from "@/lib/sort-store";
@@ -20,6 +21,7 @@ export function TrashSheet({ open, onClose }: Props) {
   const [deleting, setDeleting] = useState(false);
   const hasOriginals = trashed.some((item) => item.nativeUri);
   const close = () => { if (deleting) return; setConfirming(false); onClose(); };
+  useBackClose(open, () => { if (confirming) { if (!deleting) setConfirming(false); } else close(); });
   const deleteAll = async () => {
     setDeleting(true);
     const selected = [...trashed];

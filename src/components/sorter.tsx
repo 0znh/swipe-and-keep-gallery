@@ -59,7 +59,7 @@ export function Sorter() {
   const progress = total === 0 ? 0 : sorted / total;
 
   return (
-    <div className="relative mx-auto flex h-[100dvh] max-w-md flex-col overflow-hidden px-4 pb-6 pt-[max(env(safe-area-inset-top),1rem)]">
+    <div className="relative mx-auto flex h-[100dvh] w-full max-w-md flex-col md:max-w-2xl md:px-8 lg:max-w-3xl overflow-hidden px-4 pb-6 pt-[max(env(safe-area-inset-top),1rem)]">
       {/* Top bar */}
       <div className="flex items-center justify-between pb-3">
         <Button variant="ghost" size="icon" title="Statistiques"
@@ -140,7 +140,7 @@ export function Sorter() {
 
       {/* Card stack */}
       {storageError && <p role="alert" className="mt-2 text-xs text-destructive">{storageError}</p>}
-      <div className="relative my-4 min-h-0 flex-1">
+      <div className="relative mx-auto my-4 min-h-0 w-full flex-1 md:max-w-xl">
         <AnimatePresence mode="popLayout">
           {current ? (
             [...upcoming].reverse().concat(current ? [current] : []).map((item, i, arr) => {

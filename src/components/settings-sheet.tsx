@@ -1,3 +1,4 @@
+import { useBackClose, useBackButtonSetup } from "@/lib/back-button";
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ExternalLink, Heart, Moon, Sun, X } from "lucide-react";
@@ -12,6 +13,7 @@ const PAYPAL_URL = "https://www.paypal.com/qrcodes/p2pqrc/S8XJRGHBE54T4";
 export function AppearanceController() {
   const theme = useAppearance((state) => state.theme);
   useEffect(() => { void initializeAppearance(); }, []);
+  useBackButtonSetup();
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -20,6 +22,7 @@ export function AppearanceController() {
 }
 
 export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useBackClose(open, onClose);
   const theme = useAppearance((state) => state.theme);
   const setTheme = useAppearance((state) => state.setTheme);
   return <AnimatePresence>{open && <>
