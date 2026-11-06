@@ -1,20 +1,16 @@
 import { useEffect, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
+import { createBackStack } from "./back-stack";
 
 // Stack of open windows: the Android back button closes the most recent one
 // instead of quitting the app.
-const stack: { close: () => void }[] = [];
+const stack = createBackStack();
 let installed = false;
 
-async function install() {
-  if (installed || !Capacitor.isNativePlatform()) return;
+function install() {
+  if (installed || Capacitor.getPlatform() !== "android") return;
   installed = true;
-  const { App } = await import("@capacitor/app");
-  await App.addListener("backButton", () => {
-    const top = stack[stack.length - 1];
-    if (top) top.close();
-    else void App.minimizeApp();
-  });
+  window.addEventListener("swipephoto-back", () => stack.back());
 }
 
 export function useBackClose(open: boolean, onClose: () => void) {
@@ -23,9 +19,7 @@ export function useBackClose(open: boolean, onClose: () => void) {
   useEffect(() => {
     void install();
     if (!open) return;
-    const entry = { close: () => ref.current() };
-    stack.push(entry);
-    return () => { const i = stack.indexOf(entry); if (i >= 0) stack.splice(i, 1); };
+    return stack.push(() => ref.current());
   }, [open]);
 }
 

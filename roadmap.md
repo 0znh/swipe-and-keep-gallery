@@ -17,4 +17,6 @@
 # APK preparation
 - [x] Enlarge the PayPal QR code and verify it on a phone-sized screen (256px, loaded, no overflow).
 - [x] Provide a Windows preparation command and package the QR code into Android assets (download and PNG validation tested).
-- [x] Verify gallery safety tests (15 passing) and document APK compilation and remaining device checks.- [x] Tablet layout, reduced-motion support, new app icon, back button closes windows
+- [x] Verify gallery safety tests (15 passing) and document APK compilation and remaining device checks.
+- [x] Tablet layout, reduced-motion support, new app icon, back button closes windows.
+- [x] Reserve bottom system-navigation space and consume Android Back without leaving the main screen.
