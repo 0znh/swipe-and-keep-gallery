@@ -104,6 +104,18 @@ export function Sorter() {
 
       {/* Filters */}
       <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
+        <Button variant="ghost" size="sm" aria-pressed={fastMode}
+          onClick={toggleFast}
+          className={cn(
+            "flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition",
+            fastMode
+              ? "border-[var(--color-favorite)] bg-[var(--color-favorite)]/15 text-[var(--color-favorite)]"
+              : "border-border bg-surface/60 text-muted-foreground"
+          )}
+        >
+          <Zap className={cn("h-3.5 w-3.5", fastMode && "fill-[var(--color-favorite)]")} />
+          Rapide
+        </Button>
         {FILTERS.map((f) => {
           const active = filter === f.key;
           return (
@@ -123,19 +135,6 @@ export function Sorter() {
             </Button>
           );
         })}
-        <Button variant="ghost" size="sm" aria-pressed={fastMode}
-          onClick={toggleFast}
-          className={cn(
-            "flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition",
-            "ml-auto",
-            fastMode
-              ? "border-[var(--color-favorite)] bg-[var(--color-favorite)]/15 text-[var(--color-favorite)]"
-              : "border-border bg-surface/60 text-muted-foreground"
-          )}
-        >
-          <Zap className={cn("h-3.5 w-3.5", fastMode && "fill-[var(--color-favorite)]")} />
-          Rapide
-        </Button>
       </div>
 
       {/* Card stack */}

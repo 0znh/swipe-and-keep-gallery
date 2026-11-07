@@ -69,7 +69,7 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
         x: x.get() > 0 ? 500 : x.get() < 0 ? -500 : 0,
         opacity: 0,
         rotate: x.get() > 0 ? 25 : -25,
-        transition: { duration: fast ? 0.18 : 0.3, ease: [0.32, 0.72, 0, 1] },
+        transition: { duration: fast ? 0.18 : 0.55, ease: fast ? [0.32, 0.72, 0, 1] : [0.25, 0.1, 0.25, 1] },
       }}
       transition={{ type: "spring", stiffness: 260, damping: 28 }}
     >
