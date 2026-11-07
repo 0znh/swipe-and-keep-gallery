@@ -20,3 +20,4 @@
 - [x] Verify gallery safety tests (15 passing) and document APK compilation and remaining device checks.
 - [x] Tablet layout, reduced-motion support, new app icon, back button closes windows.
 - [x] Reserve bottom system-navigation space and consume Android Back without leaving the main screen.
+- [x] Slow normal swipe animations while preserving rapid mode, and place Rapide first in the filter bar.
