@@ -18,7 +18,7 @@ export function GalleryImport({ compact = false }: { compact?: boolean }) {
       const access = await loadAndroidGallery((items) => useSortStore.getState().loadQueue(items));
       if (access === "limited") toast.info("Seules les photos et vidéos autorisées sont affichées.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Impossible de charger la galerie Android.");
+      toast.error(error instanceof Error ? error.message : "Impossible de charger la galerie.");
     } finally { setBusy(false); }
   };
   return <>

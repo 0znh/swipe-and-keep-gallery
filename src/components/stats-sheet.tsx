@@ -1,3 +1,4 @@
+import { nativeOS } from "@/lib/android-gallery";
 import { useBackClose } from "@/lib/back-button";
 import { motion, AnimatePresence } from "motion/react";
 import { Check, Trash2, HardDrive, Heart } from "lucide-react";
@@ -69,7 +70,7 @@ export function StatsSheet({ open, onClose }: Props) {
                   </div>
                 </div>
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">{trashed.some((item) => item.nativeUri) ? "Les originaux sont supprimés uniquement après confirmation dans Android." : "Aucun original n’est supprimé de la galerie du téléphone."}</p>
+              <p className="mt-4 text-xs text-muted-foreground">{trashed.some((item) => item.nativeUri) ? `Les originaux sont supprimés uniquement après confirmation dans ${nativeOS()}.` : "Aucun original n’est supprimé de la galerie du téléphone."}</p>
             </div>
           </motion.div>
         </>

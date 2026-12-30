@@ -4,7 +4,7 @@ import { ImageIcon, LoaderCircle, ShieldCheck, Settings } from "lucide-react";
 import { Sorter } from "@/components/sorter";
 import { initializeGallery, useSortStore } from "@/lib/sort-store";
 import { GalleryImport } from "@/components/gallery-import";
-import { isAndroidGallery, loadAndroidGallery } from "@/lib/android-gallery";
+import { isAndroidGallery, loadAndroidGallery, nativeOS } from "@/lib/android-gallery";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SettingsSheet } from "@/components/settings-sheet";
@@ -33,9 +33,9 @@ function Index() {
       if (!isAndroidGallery()) return;
       try {
         const access = await loadAndroidGallery((items) => useSortStore.getState().loadQueue(items));
-        if (access === "limited") toast.info("Accès limité aux médias autorisés dans Android.");
+        if (access === "limited") toast.info("Accès limité aux médias autorisés.");
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Impossible de charger la galerie Android.");
+        toast.error(error instanceof Error ? error.message : "Impossible de charger la galerie.");
       }
     });
     const onFocus = () => useSortStore.getState().purgeExpired();
@@ -59,7 +59,7 @@ function Index() {
     <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-2xl bg-surface-elevated"><ImageIcon className="h-12 w-12 text-foreground" /></div>
     <div><h1 className="text-4xl font-semibold">SwipePhoto</h1><h2 className="mt-4 text-xl font-medium">Mes photos et vidéos</h2></div>
     <GalleryImport />
-    <div className="flex items-start gap-3 text-left"><ShieldCheck className="h-5 w-5 shrink-0 text-success" /><p className="text-xs leading-relaxed text-muted-foreground">{isAndroidGallery() ? "Vos médias restent sur cet appareil. La suppression des originaux demande votre confirmation dans Android." : "Vos fichiers restent sur cet appareil. La corbeille concerne les copies importées ; les originaux de votre galerie ne sont pas supprimés."}</p></div>
+    <div className="flex items-start gap-3 text-left"><ShieldCheck className="h-5 w-5 shrink-0 text-success" /><p className="text-xs leading-relaxed text-muted-foreground">{isAndroidGallery() ? `Vos médias restent sur cet appareil. La suppression des originaux demande votre confirmation dans ${nativeOS()}.` : "Vos fichiers restent sur cet appareil. La corbeille concerne les copies importées ; les originaux de votre galerie ne sont pas supprimés."}</p></div>
     {storageError && <p role="alert" className="text-sm text-destructive">{storageError}</p>}
     <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
   </main>;

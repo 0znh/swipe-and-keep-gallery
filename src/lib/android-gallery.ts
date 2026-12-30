@@ -7,6 +7,7 @@ interface NativeAsset {
   timestamp: number;
   size: number;
   kind: "photo" | "video";
+  screenshot?: boolean;
 }
 interface AndroidGalleryPlugin {
   requestAccess(): Promise<{ access: "full" | "limited" | "denied" }>;
@@ -15,8 +16,12 @@ interface AndroidGalleryPlugin {
   deleteMedia(options: { uris: string[] }): Promise<{ cancelled: boolean; deletedUris: string[] }>;
 }
 const AndroidGallery = registerPlugin<AndroidGalleryPlugin>("AndroidGallery");
-export const isAndroidGallery = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
-export const nativeMediaUrl = (uri: string) => Capacitor.convertFileSrc(uri);
+// Android and iOS both have a native gallery plugin with the same interface.
+export const isAndroidGallery = () => Capacitor.isNativePlatform() && ["android", "ios"].includes(Capacitor.getPlatform());
+export const nativeOS = () => (Capacitor.getPlatform() === "ios" ? "iOS" : "Android");
+export const nativeMediaUrl = (uri: string) => uri.startsWith("ph://")
+  ? `swipemedia://asset/?id=${encodeURIComponent(uri.slice(5))}`
+  : Capacitor.convertFileSrc(uri);
 
 let loading: Promise<"full" | "limited"> | undefined;
 export function loadAndroidGallery(onBatch: (items: MediaItem[]) => void, requestPermission = true) {
@@ -27,7 +32,7 @@ export function loadAndroidGallery(onBatch: (items: MediaItem[]) => void, reques
 
 async function readAndroidGallery(onBatch: (items: MediaItem[]) => void, requestPermission: boolean) {
   const { access } = await (requestPermission ? AndroidGallery.requestAccess() : AndroidGallery.checkAccess());
-  if (access === "denied") throw new Error("Autorisez l’accès aux photos et vidéos dans les paramètres Android, puis réessayez.");
+  if (access === "denied") throw new Error("Autorisez l’accès aux photos et vidéos dans les réglages du téléphone, puis réessayez.");
   let offset = 0;
   let hasMore = true;
   while (hasMore) {
@@ -38,7 +43,7 @@ async function readAndroidGallery(onBatch: (items: MediaItem[]) => void, request
         thumb: asset.kind === "video" ? undefined : url,
         name: asset.name, date: new Date(asset.timestamp).toISOString(),
         sizeMB: asset.size / (1024 * 1024),
-        kind: asset.kind === "photo" && /screenshot|capture.*cran/i.test(asset.name) ? "screenshot" : asset.kind };
+        kind: asset.kind === "photo" && (asset.screenshot || /screenshot|capture.*cran/i.test(asset.name)) ? "screenshot" : asset.kind };
     }));
     offset += page.items.length;
     hasMore = page.hasMore && page.items.length > 0;

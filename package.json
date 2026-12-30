@@ -9,6 +9,7 @@
     "build:native": "vite build --mode native",
     "android:prepare": "npm run build:native && node scripts/package-native-assets.mjs && npx cap sync android",
     "android:open": "npx cap open android",
+    "ios:prepare": "npm run build:native && node scripts/package-native-assets.mjs && npx cap sync ios",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",

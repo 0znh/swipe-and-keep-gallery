@@ -5,7 +5,7 @@ import { useSortStore, daysLeft, formatDate, TRASH_DAYS_TOTAL } from "@/lib/sort
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { confirmedTrashDeletion } from "@/lib/trash-deletion";
-import { deleteAndroidOriginals } from "@/lib/android-gallery";
+import { deleteAndroidOriginals, nativeOS } from "@/lib/android-gallery";
 import { toast } from "sonner";
 
 interface Props {
@@ -29,7 +29,7 @@ export function TrashSheet({ open, onClose }: Props) {
       const deleted = await confirmedTrashDeletion(selected, deleteAndroidOriginals);
       removeDeletedTrash(deleted);
       if (deleted.length < selected.length) toast.info("Les médias refusés ou dont la suppression n’a pas été vérifiée restent dans la corbeille.");
-      else toast.success(hasOriginals ? "Suppression confirmée dans Android." : "Corbeille vidée.");
+      else toast.success(hasOriginals ? `Suppression confirmée dans ${nativeOS()}.` : "Corbeille vidée.");
     } catch { toast.error("Suppression impossible. Les médias restent dans la corbeille."); }
     finally { setDeleting(false); setConfirming(false); }
   };
@@ -61,7 +61,7 @@ export function TrashSheet({ open, onClose }: Props) {
               <div>
                 <h2 className="text-2xl font-semibold tracking-tight">Corbeille</h2>
                 <p className="text-xs text-muted-foreground">
-                  {hasOriginals ? "Originaux en attente de confirmation Android" : `Copies conservées ${TRASH_DAYS_TOTAL} jours`}
+                  {hasOriginals ? `Originaux en attente de confirmation ${nativeOS()}` : `Copies conservées ${TRASH_DAYS_TOTAL} jours`}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -79,10 +79,10 @@ export function TrashSheet({ open, onClose }: Props) {
                 </div>
               </div>
             </div>
-            <p className="px-6 pb-4 text-xs text-muted-foreground">{hasOriginals ? "Android demandera votre confirmation pour supprimer les originaux. Un refus conserve les médias ici." : "Les originaux de la galerie restent intacts."}</p>
+            <p className="px-6 pb-4 text-xs text-muted-foreground">{hasOriginals ? `${nativeOS()} demandera votre confirmation pour supprimer les originaux. Un refus conserve les médias ici.` : "Les originaux de la galerie restent intacts."}</p>
             {confirming && <div role="alertdialog" aria-label="Vider la corbeille" className="border-y border-border px-6 py-4">
-              <p className="mb-3 text-sm">{hasOriginals ? `Demander à Android de supprimer les originaux de cette corbeille (${trashed.length} médias) ?` : `Supprimer les ${trashed.length} copies de cette corbeille ? Cette action est irréversible.`}</p>
-              <div className="flex flex-wrap gap-2"><Button disabled={deleting} variant="outline" onClick={() => setConfirming(false)}>Annuler</Button><Button disabled={deleting} variant="destructive" onClick={deleteAll}>{deleting ? "En attente d’Android…" : "Confirmer la suppression"}</Button></div>
+              <p className="mb-3 text-sm">{hasOriginals ? `Demander à ${nativeOS()} de supprimer les originaux de cette corbeille (${trashed.length} médias) ?` : `Supprimer les ${trashed.length} copies de cette corbeille ? Cette action est irréversible.`}</p>
+              <div className="flex flex-wrap gap-2"><Button disabled={deleting} variant="outline" onClick={() => setConfirming(false)}>Annuler</Button><Button disabled={deleting} variant="destructive" onClick={deleteAll}>{deleting ? `En attente d’${nativeOS()}…` : "Confirmer la suppression"}</Button></div>
             </div>}
 
             <div className="no-scrollbar grid max-h-[70vh] grid-cols-2 gap-3 overflow-y-auto px-5 pb-10">
