@@ -18,7 +18,10 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Build web app and sync iOS
-        run: npm run ios:prepare
+        run: |
+          npm run build:native
+          bash scripts/setup-ios.sh
+          npm run ios:prepare
       - name: Build unsigned app
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
