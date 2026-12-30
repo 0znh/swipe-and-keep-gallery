@@ -13,7 +13,7 @@ interface AndroidGalleryPlugin {
   requestAccess(): Promise<{ access: "full" | "limited" | "denied" }>;
   checkAccess(): Promise<{ access: "full" | "limited" | "denied" }>;
   listMedia(options: { offset: number; limit: number }): Promise<{ items: NativeAsset[]; hasMore: boolean }>;
-  resolveMedia(options: { uri: string; size: number }): Promise<{ path: string }>;
+  resolveMedia(options: { uri: string; size: number; network: boolean }): Promise<{ path: string; preview: boolean }>;
   deleteMedia(options: { uris: string[] }): Promise<{ cancelled: boolean; deletedUris: string[] }>;
 }
 const AndroidGallery = registerPlugin<AndroidGalleryPlugin>("AndroidGallery");
@@ -23,16 +23,18 @@ export const nativeOS = () => (Capacitor.getPlatform() === "ios" ? "iOS" : "Andr
 // iOS originals (ph://) have no URL of their own: useMediaSrc asks the plugin for a readable copy.
 export const nativeMediaUrl = (uri: string) => (uri.startsWith("ph://") ? uri : Capacitor.convertFileSrc(uri));
 
-const resolved = new Map<string, Promise<string>>();
-export function resolveIosMedia(uri: string, size: number) {
-  const key = `${size}:${uri}`;
-  let url = resolved.get(key);
-  if (!url) {
-    url = AndroidGallery.resolveMedia({ uri, size }).then(({ path }) => Capacitor.convertFileSrc(path));
-    url.catch(() => resolved.delete(key));
-    resolved.set(key, url);
+const resolved = new Map<string, Promise<{ src: string; preview: boolean }>>();
+export function resolveIosMedia(uri: string, size: number, network: boolean) {
+  const key = `${size}:${network}:${uri}`;
+  let result = resolved.get(key);
+  if (!result) {
+    result = AndroidGallery.resolveMedia({ uri, size, network })
+      .then(({ path, preview }) => ({ src: Capacitor.convertFileSrc(path), preview }));
+    // Previews and failures are asked again next time.
+    result.then((value) => { if (value.preview) resolved.delete(key); }, () => resolved.delete(key));
+    resolved.set(key, result);
   }
-  return url;
+  return result;
 }
 if (typeof document !== "undefined" && Capacitor.getPlatform() === "ios") document.documentElement.classList.add("ios");
 

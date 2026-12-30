@@ -37,6 +37,7 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
   const movie = useMediaSrc(item, isVideo && (isTop || !iosVideo) ? 0 : null);
   const loadError = movie.error ?? (isVideo ? undefined : image.error);
   const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => setFailed(false), [image.src, movie.src]);
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -111,7 +112,8 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
         {!loaded && !(iosVideo && image.src) && !loadError && (
           <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-surface to-surface-elevated" />
         )}
-        {(failed || loadError) && <div className="absolute inset-0 flex items-center justify-center px-8 text-center text-sm text-muted-foreground">Ce format ne peut pas être affiché sur cet appareil. Le fichier original reste intact.{loadError ? ` (${loadError})` : ""}</div>}
+        {(movie.waiting || image.waiting) && !loadError && <div role="status" className="glass-strong absolute left-1/2 top-16 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-xs">Téléchargement depuis iCloud…</div>}
+        {(failed || loadError) && <div className="absolute inset-0 flex items-center justify-center px-8 text-center text-sm text-muted-foreground">{loadError ? `Impossible de charger ce média : ${loadError}.` : "Ce format ne peut pas être affiché sur cet appareil."} Le fichier original reste intact.</div>}
         {isTop && item.kind === "video" && !failed && <div className="absolute bottom-24 right-4 flex gap-2" onPointerDown={(event) => event.stopPropagation()}>
           <Button variant="ghost" size="icon" className="glass-strong rounded-full" title={paused ? "Lire la vidéo" : "Mettre en pause"} aria-label={paused ? "Lire la vidéo" : "Mettre en pause"} onClick={() => {
             const video = videoRef.current;
