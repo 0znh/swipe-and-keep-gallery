@@ -1,7 +1,6 @@
 import Capacitor
 import Photos
 import UIKit
-import WebKit
 
 // iOS counterpart of the Android plugin. It keeps the same JS name and methods.
 @objc(AndroidGalleryPlugin)
@@ -12,11 +11,23 @@ public class AndroidGalleryPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "checkAccess", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestAccess", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "listMedia", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "resolveMedia", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "deleteMedia", returnType: CAPPluginReturnPromise)
     ]
     private var deleting = false
+    private let mediaQueue: OperationQueue = {
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 3
+        queue.qualityOfService = .userInitiated
+        return queue
+    }()
+    // Display copies only; emptied at each launch. Originals are never modified.
+    private let cache = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("swipe-media", isDirectory: true)
 
     override public func load() {
+        try? FileManager.default.removeItem(at: cache)
+        try? FileManager.default.createDirectory(at: cache, withIntermediateDirectories: true)
         NotificationCenter.default.addObserver(self, selector: #selector(resumed),
             name: UIApplication.didBecomeActiveNotification, object: nil)
     }
@@ -73,6 +84,60 @@ public class AndroidGalleryPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    // Writes a file the web view can read: a JPEG preview (size > 0) or the video itself (size == 0).
+    @objc func resolveMedia(_ call: CAPPluginCall) {
+        let uri = call.getString("uri") ?? ""
+        let size = min(2048, max(0, call.getInt("size") ?? 0))
+        guard uri.hasPrefix("ph://") else { call.reject("Référence média invalide"); return }
+        let id = String(uri.dropFirst(5))
+        mediaQueue.addOperation {
+            guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject
+            else { call.reject("Média introuvable dans la galerie"); return }
+            let name = id.replacingOccurrences(of: "/", with: "_")
+            if size > 0 { self.writeImage(asset, name, size, call) } else { self.writeVideo(asset, name, call) }
+        }
+    }
+
+    private func writeImage(_ asset: PHAsset, _ name: String, _ size: Int, _ call: CAPPluginCall) {
+        let file = cache.appendingPathComponent("\(name)_\(size).jpg")
+        if FileManager.default.fileExists(atPath: file.path) { call.resolve(["path": file.absoluteString]); return }
+        let options = PHImageRequestOptions()
+        options.isSynchronous = true
+        options.deliveryMode = .highQualityFormat
+        options.resizeMode = .fast
+        options.isNetworkAccessAllowed = true // originals stored in iCloud
+        var failure = "image indisponible"
+        var data: Data?
+        PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: size, height: size),
+            contentMode: .aspectFit, options: options) { picture, info in
+            data = picture?.jpegData(compressionQuality: 0.82)
+            if let error = info?[PHImageErrorKey] as? Error { failure = error.localizedDescription }
+        }
+        do {
+            guard let jpeg = data else { call.reject(failure); return }
+            try jpeg.write(to: file, options: .atomic)
+            call.resolve(["path": file.absoluteString])
+        } catch { call.reject(error.localizedDescription) }
+    }
+
+    private func writeVideo(_ asset: PHAsset, _ name: String, _ call: CAPPluginCall) {
+        let resources = PHAssetResource.assetResources(for: asset)
+        guard let resource = resources.first(where: { $0.type == .fullSizeVideo }) ?? resources.first(where: { $0.type == .video })
+        else { call.reject("vidéo indisponible"); return }
+        let ext = (resource.originalFilename as NSString).pathExtension.lowercased()
+        let file = cache.appendingPathComponent(name + "." + (ext.isEmpty ? "mov" : ext))
+        if FileManager.default.fileExists(atPath: file.path) { call.resolve(["path": file.absoluteString]); return }
+        let partial = cache.appendingPathComponent(UUID().uuidString)
+        let options = PHAssetResourceRequestOptions()
+        options.isNetworkAccessAllowed = true
+        PHAssetResourceManager.default().writeData(for: resource, toFile: partial, options: options) { error in
+            if error == nil { try? FileManager.default.moveItem(at: partial, to: file) }
+            try? FileManager.default.removeItem(at: partial)
+            if FileManager.default.fileExists(atPath: file.path) { call.resolve(["path": file.absoluteString]) }
+            else { call.reject(error?.localizedDescription ?? "copie de la vidéo impossible") }
+        }
+    }
+
     @objc func deleteMedia(_ call: CAPPluginCall) {
         let uris = call.getArray("uris", String.self) ?? []
         if uris.isEmpty || uris.count > 500 || !uris.allSatisfy({ $0.hasPrefix("ph://") }) {
@@ -110,102 +175,5 @@ public class AndroidGalleryPlugin: CAPPlugin, CAPBridgedPlugin {
                 }
             }
         })
-    }
-}
-
-// Serves gallery originals to the web view: swipemedia://asset/?id=<localIdentifier>
-final class SwipeMediaHandler: NSObject, WKURLSchemeHandler {
-    private var active = Set<ObjectIdentifier>()
-
-    func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
-        active.insert(ObjectIdentifier(task))
-        guard let url = task.request.url,
-              let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "id" })?.value,
-              let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject
-        else { fail(task); return }
-        if asset.mediaType == .video { video(asset, task) } else { image(asset, task) }
-    }
-
-    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {
-        active.remove(ObjectIdentifier(task))
-    }
-
-    private func finish(_ task: WKURLSchemeTask, status: Int, headers: [String: String], data: Data) {
-        DispatchQueue.main.async {
-            guard self.active.remove(ObjectIdentifier(task)) != nil, let url = task.request.url,
-                  let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: headers)
-            else { return }
-            task.didReceive(response)
-            task.didReceive(data)
-            task.didFinish()
-        }
-    }
-
-    private func fail(_ task: WKURLSchemeTask) {
-        finish(task, status: 404, headers: ["Content-Type": "text/plain"], data: Data())
-    }
-
-    private func image(_ asset: PHAsset, _ task: WKURLSchemeTask) {
-        let options = PHImageRequestOptions()
-        options.deliveryMode = .highQualityFormat
-        options.resizeMode = .exact
-        options.isNetworkAccessAllowed = true // originals stored in iCloud
-        PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: 2048, height: 2048),
-            contentMode: .aspectFit, options: options) { picture, _ in
-            DispatchQueue.global(qos: .userInitiated).async {
-                guard let data = picture?.jpegData(compressionQuality: 0.85) else { self.fail(task); return }
-                self.finish(task, status: 200,
-                    headers: ["Content-Type": "image/jpeg", "Content-Length": String(data.count)], data: data)
-            }
-        }
-    }
-
-    private func video(_ asset: PHAsset, _ task: WKURLSchemeTask) {
-        let resources = PHAssetResource.assetResources(for: asset)
-        guard let resource = resources.first(where: { $0.type == .fullSizeVideo }) ?? resources.first(where: { $0.type == .video })
-        else { fail(task); return }
-        let safeName = asset.localIdentifier.replacingOccurrences(of: "/", with: "_")
-        let ext = (resource.originalFilename as NSString).pathExtension.lowercased()
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent(safeName + "." + (ext.isEmpty ? "mov" : ext))
-        if FileManager.default.fileExists(atPath: file.path) { send(file, task); return }
-        let partial = file.appendingPathExtension(UUID().uuidString)
-        let options = PHAssetResourceRequestOptions()
-        options.isNetworkAccessAllowed = true
-        PHAssetResourceManager.default().writeData(for: resource, toFile: partial, options: options) { error in
-            if error == nil { try? FileManager.default.moveItem(at: partial, to: file) }
-            try? FileManager.default.removeItem(at: partial)
-            if FileManager.default.fileExists(atPath: file.path) { self.send(file, task) } else { self.fail(task) }
-        }
-    }
-
-    private func send(_ file: URL, _ task: WKURLSchemeTask) {
-        let range = task.request.value(forHTTPHeaderField: "Range")
-        DispatchQueue.global(qos: .userInitiated).async {
-            guard let data = try? Data(contentsOf: file, options: .mappedIfSafe), !data.isEmpty else { self.fail(task); return }
-            let type = file.pathExtension == "mp4" ? "video/mp4" : "video/quicktime"
-            var headers = ["Content-Type": type, "Accept-Ranges": "bytes"]
-            guard let range = range, range.hasPrefix("bytes=") else {
-                headers["Content-Length"] = String(data.count)
-                self.finish(task, status: 200, headers: headers, data: data); return
-            }
-            let parts = range.dropFirst(6).split(separator: "-", omittingEmptySubsequences: false)
-            let start = Int(parts.first ?? "") ?? 0
-            let end = min(parts.count > 1 ? (Int(parts[1]) ?? data.count - 1) : data.count - 1, data.count - 1)
-            guard start >= 0, start <= end else { self.fail(task); return }
-            let slice = data.subdata(in: start..<(end + 1))
-            headers["Content-Range"] = "bytes \(start)-\(end)/\(data.count)"
-            headers["Content-Length"] = String(slice.count)
-            self.finish(task, status: 206, headers: headers, data: slice)
-        }
-    }
-}
-
-// Referenced by Main.storyboard so the scheme is registered before the web view exists.
-@objc(SwipeViewController)
-public class SwipeViewController: CAPBridgeViewController {
-    override open func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
-        let configuration = super.webViewConfiguration(for: instanceConfiguration)
-        configuration.setURLSchemeHandler(SwipeMediaHandler(), forURLScheme: "swipemedia")
-        return configuration
     }
 }

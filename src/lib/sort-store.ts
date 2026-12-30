@@ -91,7 +91,10 @@ export const useSortStore = create<State>((set, get) => ({
   loadQueue: (items) => {
     const state = get();
     const ids = new Set([...state.queue, ...state.kept, ...state.trashed].map((item) => item.id));
-    set({ queue: [...state.queue, ...items.filter((item) => !ids.has(item.id))], filter: "all" });
+    const fresh = items.filter((item) => !ids.has(item.id));
+    // Reloading a known gallery must not rewrite the save or reset the filter.
+    if (!fresh.length) return;
+    set({ queue: [...state.queue, ...fresh], filter: "all" });
   },
 }));
 

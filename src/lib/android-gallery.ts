@@ -13,15 +13,28 @@ interface AndroidGalleryPlugin {
   requestAccess(): Promise<{ access: "full" | "limited" | "denied" }>;
   checkAccess(): Promise<{ access: "full" | "limited" | "denied" }>;
   listMedia(options: { offset: number; limit: number }): Promise<{ items: NativeAsset[]; hasMore: boolean }>;
+  resolveMedia(options: { uri: string; size: number }): Promise<{ path: string }>;
   deleteMedia(options: { uris: string[] }): Promise<{ cancelled: boolean; deletedUris: string[] }>;
 }
 const AndroidGallery = registerPlugin<AndroidGalleryPlugin>("AndroidGallery");
 // Android and iOS both have a native gallery plugin with the same interface.
 export const isAndroidGallery = () => Capacitor.isNativePlatform() && ["android", "ios"].includes(Capacitor.getPlatform());
 export const nativeOS = () => (Capacitor.getPlatform() === "ios" ? "iOS" : "Android");
-export const nativeMediaUrl = (uri: string) => uri.startsWith("ph://")
-  ? `swipemedia://asset/?id=${encodeURIComponent(uri.slice(5))}`
-  : Capacitor.convertFileSrc(uri);
+// iOS originals (ph://) have no URL of their own: useMediaSrc asks the plugin for a readable copy.
+export const nativeMediaUrl = (uri: string) => (uri.startsWith("ph://") ? uri : Capacitor.convertFileSrc(uri));
+
+const resolved = new Map<string, Promise<string>>();
+export function resolveIosMedia(uri: string, size: number) {
+  const key = `${size}:${uri}`;
+  let url = resolved.get(key);
+  if (!url) {
+    url = AndroidGallery.resolveMedia({ uri, size }).then(({ path }) => Capacitor.convertFileSrc(path));
+    url.catch(() => resolved.delete(key));
+    resolved.set(key, url);
+  }
+  return url;
+}
+if (typeof document !== "undefined" && Capacitor.getPlatform() === "ios") document.documentElement.classList.add("ios");
 
 let loading: Promise<"full" | "limited"> | undefined;
 export function loadAndroidGallery(onBatch: (items: MediaItem[]) => void, requestPermission = true) {

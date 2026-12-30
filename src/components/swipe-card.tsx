@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useSortStore, formatDate, type MediaItem } from "@/lib/sort-store";
 import { cn } from "@/lib/utils";
 import { formatMediaSize } from "@/lib/media";
+import { useMediaSrc } from "@/hooks/use-media-src";
 
 interface Props {
   item: MediaItem;
@@ -29,6 +30,12 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
   const toggleFav = useSortStore((s) => s.toggleFavorite);
   const isFav = favorites.has(item.id);
 
+  const isVideo = item.kind === "video";
+  const iosVideo = isVideo && !!item.nativeUri?.startsWith("ph://");
+  // Android and web keep their direct URLs; iOS videos are only copied for the top card.
+  const image = useMediaSrc(item, !isVideo || iosVideo ? 1400 : null);
+  const movie = useMediaSrc(item, isVideo && (isTop || !iosVideo) ? 0 : null);
+  const loadError = movie.error ?? (isVideo ? undefined : image.error);
   const videoRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = videoRef.current;
@@ -36,7 +43,7 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
     if (isTop && item.kind === "video") video.play().catch(() => setPaused(true));
     else video.pause();
     return () => video.pause();
-  }, [isTop, item.kind]);
+  }, [isTop, item.kind, movie.src]);
 
   const handleEnd = (_: unknown, info: PanInfo) => {
     const threshold = fast ? 40 : 60;
@@ -77,8 +84,8 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
         {item.kind === "video" ? (
           <video
             ref={videoRef}
-            src={item.url}
-            poster={item.thumb}
+            src={movie.src}
+            poster={iosVideo ? image.src : item.thumb}
             muted={muted}
             loop
             playsInline
@@ -90,8 +97,8 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
           />
         ) : (
           <img
-            src={item.url}
-            alt={item.name}
+            src={item.nativeUri?.startsWith("ph://") ? image.src : item.url}
+            alt={item.nativeUri?.startsWith("ph://") && !image.src ? "" : item.name}
             loading={depth === 0 ? "eager" : "lazy"}
             decoding="async"
             className="h-full w-full object-contain"
@@ -101,10 +108,10 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
           />
         )}
 
-        {!loaded && (
+        {!loaded && !(iosVideo && image.src) && !loadError && (
           <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-surface to-surface-elevated" />
         )}
-        {failed && <div className="absolute inset-0 flex items-center justify-center px-8 text-center text-sm text-muted-foreground">Ce format ne peut pas être affiché sur cet appareil. Le fichier original reste intact.</div>}
+        {(failed || loadError) && <div className="absolute inset-0 flex items-center justify-center px-8 text-center text-sm text-muted-foreground">Ce format ne peut pas être affiché sur cet appareil. Le fichier original reste intact.{loadError ? ` (${loadError})` : ""}</div>}
         {isTop && item.kind === "video" && !failed && <div className="absolute bottom-24 right-4 flex gap-2" onPointerDown={(event) => event.stopPropagation()}>
           <Button variant="ghost" size="icon" className="glass-strong rounded-full" title={paused ? "Lire la vidéo" : "Mettre en pause"} aria-label={paused ? "Lire la vidéo" : "Mettre en pause"} onClick={() => {
             const video = videoRef.current;

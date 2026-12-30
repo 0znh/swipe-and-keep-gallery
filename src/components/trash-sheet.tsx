@@ -4,6 +4,8 @@ import { Trash2, RotateCcw, Sparkles, Trash } from "lucide-react";
 import { useSortStore, daysLeft, formatDate, TRASH_DAYS_TOTAL } from "@/lib/sort-store";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { useMediaSrc } from "@/hooks/use-media-src";
+import type { MediaItem } from "@/lib/media";
 import { confirmedTrashDeletion } from "@/lib/trash-deletion";
 import { deleteAndroidOriginals, nativeOS } from "@/lib/android-gallery";
 import { toast } from "sonner";
@@ -106,11 +108,7 @@ export function TrashSheet({ open, onClose }: Props) {
                     exit={{ opacity: 0, scale: 0.85 }}
                     className="group relative aspect-[3/4] overflow-hidden rounded-2xl bg-surface"
                   >
-                    {item.kind === "video" ? (
-                      <video src={item.url} muted playsInline preload="metadata" className="h-full w-full object-contain opacity-90" />
-                    ) : (
-                      <img src={item.thumb ?? item.url} alt={item.name} className="h-full w-full object-cover opacity-90" />
-                    )}
+                    <TrashPreview item={item} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 p-3">
                       <p className="truncate text-[11px] font-medium text-white">{item.name}</p>
@@ -139,4 +137,12 @@ export function TrashSheet({ open, onClose }: Props) {
       )}
     </AnimatePresence>
   );
+}
+
+function TrashPreview({ item }: { item: MediaItem }) {
+  const ios = !!item.nativeUri?.startsWith("ph://");
+  // On iOS a still picture is enough, videos included: no need to copy the whole file.
+  const preview = useMediaSrc(item, ios ? 400 : null);
+  if (item.kind === "video" && !ios) return <video src={item.url} muted playsInline preload="metadata" className="h-full w-full object-contain opacity-90" />;
+  return <img src={ios ? preview.src : (item.thumb ?? item.url)} alt={item.name} loading="lazy" decoding="async" className="h-full w-full object-cover opacity-90" />;
 }

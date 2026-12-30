@@ -165,3 +165,10 @@ html[data-theme="light"] {
     scroll-behavior: auto !important;
   }
 }
+
+/* Live blur over full-screen media makes swiping stutter on iPhone. */
+html.ios .glass,
+html.ios .glass-strong {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
