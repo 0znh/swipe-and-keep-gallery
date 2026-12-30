@@ -24,5 +24,7 @@ workflows:
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           zip -qry SwipePhoto.ipa Payload
+          zip -j -q SwipePhoto-a-decompresser.zip SwipePhoto.ipa
     artifacts:
       - SwipePhoto.ipa
+      - SwipePhoto-a-decompresser.zip
