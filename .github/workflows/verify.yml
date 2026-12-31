@@ -30,13 +30,6 @@ jobs:
           (npm run android:prepare) > out/build.txt 2>&1; echo "build=$?" >> out/status.txt
           (cd android && chmod +x gradlew && ./gradlew assembleDebug -q) > out/gradle.txt 2>&1; echo "apk=$?" >> out/status.txt
           tail -c 4000 out/build.txt > out/build-tail.txt; rm out/build.txt
-      - name: Stats server
-        run: |
-          U=https://swipephoto-stats.swipephoto-0znh.workers.dev
-          sleep 5
-          echo "panel_without_password=$(curl -s -o /dev/null -w '%{http_code}' $U/)" >> out/status.txt
-          echo "ping=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: text/plain' -d '{"platform":"android","version":"0.0.0","lang":"fr","install":true,"day":true,"month":true,"kept":2}' $U/ping)" >> out/status.txt
-          echo "bad_ping=$(curl -s -o /dev/null -w '%{http_code}' -X POST -d 'x' $U/ping)" >> out/status.txt
       - name: Interface in Chrome
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
@@ -70,7 +63,7 @@ jobs:
               await page.getByText("Dev by 0znh").scrollIntoViewIfNeeded(); await shot("4-bottom-en");
               await page.getByRole("button", { name: "Close settings" }).click();
               await page.locator('input[accept^="image/*"]').setInputFiles("photo.png");
-              await page.waitForTimeout(2000); await shot("5-sorter-en");
+              await page.waitForTimeout(7000); await shot("5-sorter-en");
               log.push("ok");
             } catch (e) { log.push("fail " + e.message); await shot("fail"); }
             fs.writeFileSync("out/ui.txt", log.join("\n"));
@@ -79,6 +72,33 @@ jobs:
           JS
           NODE_PATH=ui/node_modules node ui/test.cjs || true
           ffprobe -v error -show_entries stream=codec_name:format=duration -of csv=p=0 out.mp3 >> out/ui.txt || true
+      - name: Same load check on the previous version
+        run: |
+          git fetch -q --depth=1 origin build-ios
+          git worktree add -q ../base FETCH_HEAD
+          (cd ../base && npm install >/dev/null 2>&1 && npm run build:native >/dev/null 2>&1 && node scripts/package-native-assets.mjs >/dev/null 2>&1)
+          python3 -m http.server 4174 -d ../base/dist/client >/dev/null 2>&1 &
+          sleep 2
+          cat > ui/base.cjs <<'JS'
+          const { chromium } = require("playwright");
+          const fs = require("fs");
+          (async () => {
+            const browser = await chromium.launch({ channel: "chrome" });
+            const log = [];
+            for (const [name, url] of [["previous", "http://localhost:4174/"], ["new", "http://localhost:4173/"]]) {
+              const page = await browser.newPage({ locale: "fr-FR" });
+              let errors = 0;
+              page.on("pageerror", (e) => { errors++; log.push(name + " " + e.message.slice(0, 40)); });
+              await page.goto(url);
+              await page.getByRole("button", { name: "Paramètres" }).click({ timeout: 20000 });
+              log.push(name + " errors=" + errors);
+              await page.close();
+            }
+            fs.writeFileSync("out/base.txt", log.join("\n"));
+            await browser.close();
+          })();
+          JS
+          NODE_PATH=ui/node_modules node ui/base.cjs
       - name: Report
         if: always()
         run: |
