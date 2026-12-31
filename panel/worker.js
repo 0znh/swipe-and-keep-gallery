@@ -43,9 +43,13 @@ async function ping(request, env) {
 
 async function panel(request, env) {
   const header = request.headers.get("authorization") || "";
-  let password = "";
-  try { password = atob(header.replace(/^Basic /, "")).split(":").slice(1).join(":"); } catch {}
-  if (!env.PANEL_PASSWORD || password !== env.PANEL_PASSWORD) {
+  let user = "", password = "";
+  try {
+    const parts = atob(header.replace(/^Basic /, "")).split(":");
+    user = parts[0];
+    password = parts.slice(1).join(":");
+  } catch {}
+  if (!env.PANEL_PASSWORD || user !== "admin" || password !== env.PANEL_PASSWORD) {
     return new Response("Acces reserve", { status: 401, headers: { "www-authenticate": 'Basic realm="SwipePhoto"' } });
   }
   const today = new Date().toISOString().slice(0, 10);
