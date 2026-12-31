@@ -5,7 +5,8 @@ const config: CapacitorConfig = {
   appName: "SwipePhoto",
   webDir: "dist/client",
   ios: {
-    contentInset: "always",
+    contentInset: "never",
+    backgroundColor: "#0a0a0a",
   },
   android: {
     allowMixedContent: false,

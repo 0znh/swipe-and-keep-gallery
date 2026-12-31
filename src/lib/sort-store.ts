@@ -1,3 +1,4 @@
+import { dateLocale } from "./i18n";
 import { create } from "zustand";
 import type { MediaItem, MediaKind } from "./media";
 import { readGallery, saveGallery, type GallerySnapshot } from "./gallery-storage";
@@ -130,6 +131,6 @@ export function daysLeft(trashedAt: string) {
   return Math.max(0, Math.ceil((TRASH_DAYS_TOTAL * DAY - (Date.now() - new Date(trashedAt).getTime())) / DAY));
 }
 export function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString(dateLocale(), { day: "2-digit", month: "short", year: "numeric" });
 }
 export type { MediaItem, MediaKind };

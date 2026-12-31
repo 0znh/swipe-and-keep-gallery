@@ -5,4 +5,7 @@ set -euo pipefail
 npx cap add ios
 P=ios/App/App/Info.plist
 /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'SwipePhoto affiche vos photos et vidéos pour les trier, et supprime celles que vous confirmez.'" "$P"
+# The video picker of the MP3 converter can offer to record: iOS kills the app without these texts.
+/usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Pour filmer une vidéo à convertir.'" "$P"
+/usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Pour enregistrer le son de la vidéo filmée.'" "$P"
 /usr/libexec/PlistBuddy -c "Add :PHPhotoLibraryPreventAutomaticLimitedAccessAlert bool true" "$P"

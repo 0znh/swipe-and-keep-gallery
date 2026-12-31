@@ -1,3 +1,4 @@
+import { useT } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useTransform, type PanInfo } from "motion/react";
 import { Heart, Pause, Play, Volume2, VolumeX } from "lucide-react";
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
+  const t = useT();
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-300, 0, 300], [-18, 0, 18]);
   const keepOpacity = useTransform(x, [20, 80], [0, 1]);
@@ -112,15 +114,15 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
         {!loaded && !(iosVideo && image.src) && !loadError && (
           <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-surface to-surface-elevated" />
         )}
-        {(movie.waiting || image.waiting) && !loadError && <div role="status" className="glass-strong absolute left-1/2 top-16 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-xs">Téléchargement depuis iCloud…</div>}
-        {(failed || loadError) && <div className="absolute inset-0 flex items-center justify-center px-8 text-center text-sm text-muted-foreground">{loadError ? `Impossible de charger ce média : ${loadError}.` : "Ce format ne peut pas être affiché sur cet appareil."} Le fichier original reste intact.</div>}
+        {(movie.waiting || image.waiting) && !loadError && <div role="status" className="glass-strong absolute left-1/2 top-16 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-xs">{t("Téléchargement depuis iCloud…")}</div>}
+        {(failed || loadError) && <div className="absolute inset-0 flex items-center justify-center px-8 text-center text-sm text-muted-foreground">{loadError ? t("Impossible de charger ce média : {error}.", { error: t(loadError) }) : t("Ce format ne peut pas être affiché sur cet appareil.")} {t("Le fichier original reste intact.")}</div>}
         {isTop && item.kind === "video" && !failed && <div className="absolute bottom-24 right-4 flex gap-2" onPointerDown={(event) => event.stopPropagation()}>
-          <Button variant="ghost" size="icon" className="glass-strong rounded-full" title={paused ? "Lire la vidéo" : "Mettre en pause"} aria-label={paused ? "Lire la vidéo" : "Mettre en pause"} onClick={() => {
+          <Button variant="ghost" size="icon" className="glass-strong rounded-full" title={t(paused ? "Lire la vidéo" : "Mettre en pause")} aria-label={t(paused ? "Lire la vidéo" : "Mettre en pause")} onClick={() => {
             const video = videoRef.current;
             if (!video) return;
             if (video.paused) video.play().catch(() => setPaused(true)); else video.pause();
           }}>{paused ? <Play /> : <Pause />}</Button>
-          <Button variant="ghost" size="icon" className="glass-strong rounded-full" title={muted ? "Activer le son" : "Couper le son"} aria-label={muted ? "Activer le son" : "Couper le son"} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button>
+          <Button variant="ghost" size="icon" className="glass-strong rounded-full" title={t(muted ? "Activer le son" : "Couper le son")} aria-label={t(muted ? "Activer le son" : "Couper le son")} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button>
         </div>}
 
         {/* Top gradient overlay */}
@@ -131,7 +133,7 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
         {/* Kind badge */}
         <div className="absolute left-4 top-4 flex items-center gap-2">
           <div className="glass-strong rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-widest text-foreground/90">
-            {item.kind === "screenshot" ? "Capture" : item.kind === "video" ? "Vidéo" : "Photo"}
+            {t(item.kind === "screenshot" ? "Capture" : item.kind === "video" ? "Vidéo" : "Photo")}
           </div>
           {item.kind === "video" && (
             <div className="glass-strong flex h-7 w-7 items-center justify-center rounded-full">
@@ -142,10 +144,10 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
 
         {/* Favorite button */}
         {isTop && (
-          <Button variant="ghost" size="icon" title="Favori" onPointerDown={(event) => event.stopPropagation()}
+          <Button variant="ghost" size="icon" title={t("Favori")} onPointerDown={(event) => event.stopPropagation()}
             onClick={() => toggleFav(item.id)}
             className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full glass-strong transition-transform active:scale-90"
-            aria-label="Favori"
+            aria-label={t("Favori")}
           >
             <Heart
               className={cn("h-5 w-5 transition-colors", isFav ? "fill-[var(--color-favorite)] text-[var(--color-favorite)]" : "text-foreground/80")}
@@ -171,7 +173,7 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
               <div
                 className="rotate-[-12deg] rounded-lg border-2 border-success bg-background/90 px-4 py-2 text-2xl font-black uppercase text-success shadow-[var(--shadow-glow-success)]"
               >
-                Garder
+                {t("Garder")}
               </div>
             </motion.div>
             <motion.div
@@ -181,7 +183,7 @@ export function SwipeCard({ item, isTop, depth, onDecision, fast }: Props) {
               <div
                 className="rotate-[12deg] rounded-lg border-2 border-destructive bg-background/90 px-4 py-2 text-2xl font-black uppercase text-destructive shadow-[var(--shadow-glow-destructive)]"
               >
-                Supprimer
+                {t("Supprimer")}
               </div>
             </motion.div>
             <motion.div style={{ opacity: dim }} className="pointer-events-none absolute inset-0 bg-scrim" />

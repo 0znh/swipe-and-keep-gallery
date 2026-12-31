@@ -1,3 +1,4 @@
+import { useT } from "@/lib/i18n";
 import { nativeOS } from "@/lib/android-gallery";
 import { useBackClose } from "@/lib/back-button";
 import { motion, AnimatePresence } from "motion/react";
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export function StatsSheet({ open, onClose }: Props) {
+  const t = useT();
   useBackClose(open, onClose);
   const kept = useSortStore((s) => s.kept);
   const trashed = useSortStore((s) => s.trashed);
@@ -44,8 +46,8 @@ export function StatsSheet({ open, onClose }: Props) {
           >
             <div className="mx-auto mt-2 h-1.5 w-12 rounded-full bg-foreground/20" />
             <div className="px-6 pb-8 pt-5">
-              <h2 className="text-2xl font-semibold tracking-tight">Statistiques</h2>
-              <p className="mb-6 text-xs text-muted-foreground">Vue d'ensemble de ta session</p>
+              <h2 className="text-2xl font-semibold tracking-tight">{t("Statistiques")}</h2>
+              <p className="mb-6 text-xs text-muted-foreground">{t("Vue d'ensemble de ta session")}</p>
 
               <div className="grid grid-cols-2 gap-3">
                 {stats.map((s) => (
@@ -54,7 +56,7 @@ export function StatsSheet({ open, onClose }: Props) {
                     <div className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">
                       {s.value}
                     </div>
-                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{s.label}</div>
+                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{t(s.label)}</div>
                   </div>
                 ))}
               </div>
@@ -65,12 +67,12 @@ export function StatsSheet({ open, onClose }: Props) {
                     <HardDrive className="h-5 w-5 text-success" />
                   </div>
                   <div>
-                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{trashed.some((item) => item.nativeUri) ? "Volume en corbeille" : "Copies en corbeille"}</div>
-                    <div className="text-xl font-semibold tabular-nums">{trashSize.toFixed(1)} Mo</div>
+                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{t(trashed.some((item) => item.nativeUri) ? "Volume en corbeille" : "Copies en corbeille")}</div>
+                    <div className="text-xl font-semibold tabular-nums">{trashSize.toFixed(1)} {t("Mo")}</div>
                   </div>
                 </div>
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">{trashed.some((item) => item.nativeUri) ? `Les originaux sont supprimés uniquement après confirmation dans ${nativeOS()}.` : "Aucun original n’est supprimé de la galerie du téléphone."}</p>
+              <p className="mt-4 text-xs text-muted-foreground">{trashed.some((item) => item.nativeUri) ? t("Les originaux sont supprimés uniquement après confirmation dans {os}.", { os: nativeOS() }) : t("Aucun original n’est supprimé de la galerie du téléphone.")}</p>
             </div>
           </motion.div>
         </>

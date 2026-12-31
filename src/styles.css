@@ -172,3 +172,8 @@ html.ios .glass-strong {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* iPhone has no navigation bar: only keep clear of the home indicator. */
+html.ios .app-screen {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem);
+}

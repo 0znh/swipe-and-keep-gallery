@@ -1,96 +1,54 @@
-# Gallery Sort
+# SwipePhoto
 
-L’utilisateur voit une photo ou vidéo de sa galerie en plein écran, une par une.
+Triez vos photos et vidéos d'un geste : à droite on garde, à gauche on met à la corbeille. Rien n'est supprimé de la galerie sans votre confirmation.
 
-Fonctionnement :
+**Développé par 0znh** · Discord : `0znh` · [Soutenir sur PayPal](https://paypal.me/zatyroxyt)
 
-Swipe vers la droite → garder le fichier
+## Fonctions
 
-Swipe vers la gauche → envoyer le fichier dans une corbeille intégrée à l’application
+- Galerie native sur Android (11 ou plus récent) et iOS (15 ou plus récent), y compris les médias stockés sur iCloud
+- Filtres photos, vidéos, captures d'écran, favoris, annulation, mode rapide, statistiques
+- Conversion MP4 vers MP3 sur le téléphone
+- Français, English, Español, thème clair ou sombre
+- Vérification des mises à jour
 
-Après chaque swipe, le média suivant apparaît automatiquement avec une animation fluide
+## Installer
 
-L’utilisateur peut aussi utiliser des boutons “Garder” et “Supprimer”
+Les fichiers sont publiés dans les [Releases](https://github.com/0znh/swipe-and-keep-gallery/releases).
 
-Corbeille :
+- **Android** : ouvrir le fichier `.apk`. Une version de test déjà installée doit être désinstallée avant d'installer une nouvelle.
+- **iPhone** : l'`.ipa` n'est pas signé. L'installer avec [Sideloadly](https://sideloadly.io) et votre identifiant Apple. Avec un compte gratuit, il faut le réinstaller tous les 7 jours.
 
-Créer une section “Corbeille”
+## Compiler
 
-Les fichiers supprimés restent accessibles pendant 30 jours
+| Version | Comment |
+| --- | --- |
+| Android (APK) | GitHub → Actions → **Build APK** → Run workflow |
+| iOS (IPA) | [Codemagic](https://codemagic.io) avec `codemagic.yaml`, ou GitHub → Actions → **Build IPA** |
 
-Après 30 jours, suppression automatique définitive
+Les deux versions viennent du même code. Le projet Xcode est généré pendant la compilation par `scripts/setup-ios.sh`.
 
-Possibilité de restaurer un fichier depuis la corbeille
+## Publier une mise à jour
 
-Afficher le nombre de jours restants avant suppression
+1. Augmenter le numéro dans `src/lib/version.ts` (et `versionCode` / `versionName` dans `android/app/build.gradle`).
+2. Compiler l'APK et l'IPA.
+3. GitHub → Releases → **Draft a new release**, avec l'étiquette `v` + le numéro (exemple : `v1.1.0`), puis joindre les deux fichiers.
 
-Interface :
+L'application compare son numéro à celui de la dernière release.
 
-Design moderne, minimaliste et premium
+## Confidentialité
 
-Animations très fluides
+Vos photos et vidéos ne quittent jamais le téléphone (sauf le téléchargement depuis votre propre iCloud).
 
-Fond sombre élégant
+Des statistiques anonymes sont activées par défaut et se coupent dans **Paramètres → Aider à améliorer l'application**. Sont envoyés : le système (iOS ou Android), la version, la langue, l'indication « première ouverture / première ouverture du jour / du mois », et le nombre de médias gardés, mis à la corbeille, supprimés ou convertis. Aucun identifiant, aucun nom de fichier, aucun média. Le serveur ([`panel/worker.js`](panel/worker.js), hébergé chez Cloudflare) ne garde que des totaux par jour et n'enregistre pas l'adresse IP. Cloudflare la voit passer, comme tout hébergeur.
 
-Affichage plein écran des médias
+La vérification des mises à jour interroge GitHub. Elle se désactive aussi dans les paramètres.
 
-Support photos ET vidéos
-
-Préchargement des médias pour éviter les ralentissements
-
-Afficher discrètement le nom du fichier et la date
-
-Barre de progression du nombre de fichiers restants à trier
-
-Fonctionnalités supplémentaires :
-
-Demander les permissions galerie au lancement
-
-Optimiser pour de grosses galeries (10 000+ médias)
-
-Ajouter favoris
-
-Ajouter filtre : photos / vidéos / captures d’écran
-
-Bouton “Annuler le dernier swipe”
-
-Statistiques : nombre de fichiers triés, supprimés, gardés, espace libéré
-
-Mode “tri rapide” avec animations encore plus rapides
-
-Technique :
-
-Application mobile iOS et Android
-
-Architecture propre et performante
-
-Sauvegarde locale des actions
-
-Gestion mémoire optimisée
-
-Animations natives fluides 60 FPS
-
-Prévoir possibilité future de synchronisation cloud
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://swipe-and-keep-gallery.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/e9e776df-c836-4828-bd41-12afcc5bf2e8).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Développement
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install
 npm run dev
 ```
+
+Projet créé avec [Lovable](https://lovable.dev).

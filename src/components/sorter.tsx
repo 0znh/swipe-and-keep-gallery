@@ -1,3 +1,4 @@
+import { useT } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Heart, Trash2, X, Check, Undo2, BarChart3, Zap, Image as ImageIcon, Film, Smartphone, Layers, Settings } from "lucide-react";
@@ -18,6 +19,7 @@ const FILTERS: { key: FilterKind; label: string; icon: typeof ImageIcon }[] = [
 ];
 
 export function Sorter() {
+  const t = useT();
   const queue = useSortStore((s) => s.queue);
   const filter = useSortStore((s) => s.filter);
   const decide = useSortStore((s) => s.decide);
@@ -59,30 +61,30 @@ export function Sorter() {
   const progress = total === 0 ? 0 : sorted / total;
 
   return (
-    <div className="relative mx-auto flex h-[100dvh] w-full max-w-md flex-col md:max-w-2xl md:px-8 lg:max-w-3xl overflow-hidden px-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] pt-[max(env(safe-area-inset-top),1rem)]">
+    <div className="app-screen relative mx-auto flex h-[100dvh] w-full max-w-md flex-col md:max-w-2xl md:px-8 lg:max-w-3xl overflow-hidden px-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] pt-[max(env(safe-area-inset-top),1rem)]">
       {/* Top bar */}
       <div className="flex items-center justify-between pb-3">
-        <Button variant="ghost" size="icon" title="Statistiques"
+        <Button variant="ghost" size="icon" title={t("Statistiques")}
           onClick={() => setStatsOpen(true)}
           className="flex h-11 w-11 items-center justify-center rounded-2xl glass transition active:scale-95"
-          aria-label="Statistiques"
+          aria-label={t("Statistiques")}
         >
           <BarChart3 className="h-5 w-5" />
         </Button>
 
         <div className="text-center">
-          <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Galerie · Tri</div>
+          <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{t("Galerie · Tri")}</div>
           <div className="text-[13px] font-medium tabular-nums">
-            {visible.length} restant{visible.length > 1 ? "s" : ""}
+            {t(visible.length > 1 ? "{n} restants" : "{n} restant", { n: visible.length })}
           </div>
         </div>
 
         <GalleryImport compact />
-        <Button variant="ghost" size="icon" title="Paramètres" aria-label="Paramètres" onClick={() => setSettingsOpen(true)} className="h-11 w-11 rounded-2xl glass"><Settings className="h-5 w-5" /></Button>
-        <Button variant="ghost" size="icon" title="Corbeille"
+        <Button variant="ghost" size="icon" title={t("Paramètres")} aria-label={t("Paramètres")} onClick={() => setSettingsOpen(true)} className="h-11 w-11 rounded-2xl glass"><Settings className="h-5 w-5" /></Button>
+        <Button variant="ghost" size="icon" title={t("Corbeille")}
           onClick={() => setTrashOpen(true)}
           className="relative flex h-11 w-11 items-center justify-center rounded-2xl glass transition active:scale-95"
-          aria-label="Corbeille"
+          aria-label={t("Corbeille")}
         >
           <Trash2 className="h-5 w-5" />
           {trashedCount > 0 && (
@@ -114,7 +116,7 @@ export function Sorter() {
           )}
         >
           <Zap className={cn("h-3.5 w-3.5", fastMode && "fill-[var(--color-favorite)]")} />
-          Rapide
+          {t("Rapide")}
         </Button>
         {FILTERS.map((f) => {
           const active = filter === f.key;
@@ -131,14 +133,14 @@ export function Sorter() {
               )}
             >
               <f.icon className="h-3.5 w-3.5" />
-              {f.label}
+              {t(f.label)}
             </Button>
           );
         })}
       </div>
 
       {/* Card stack */}
-      {storageError && <p role="alert" className="mt-2 text-xs text-destructive">{storageError}</p>}
+      {storageError && <p role="alert" className="mt-2 text-xs text-destructive">{t(storageError)}</p>}
       <div className="relative mx-auto my-4 min-h-0 w-full flex-1 md:max-w-xl">
         <AnimatePresence mode="popLayout">
           {current ? (
@@ -167,7 +169,7 @@ export function Sorter() {
         <ActionButton
           onClick={() => decide("trashed")}
           disabled={!current}
-          ariaLabel="Supprimer"
+          ariaLabel={t("Supprimer")}
           variant="destructive"
         >
           <X className="h-7 w-7" strokeWidth={2.5} />
@@ -176,7 +178,7 @@ export function Sorter() {
         <ActionButton
           onClick={undo}
           disabled={historyLen === 0}
-          ariaLabel="Annuler"
+          ariaLabel={t("Annuler")}
           variant="ghost"
           size="sm"
         >
@@ -186,7 +188,7 @@ export function Sorter() {
         <ActionButton
           onClick={() => toggleFav()}
           disabled={!current}
-          ariaLabel="Favori"
+          ariaLabel={t("Favori")}
           variant="favorite"
           size="sm"
           active={current ? favorites.has(current.id) : false}
@@ -197,7 +199,7 @@ export function Sorter() {
         <ActionButton
           onClick={() => decide("kept")}
           disabled={!current}
-          ariaLabel="Garder"
+          ariaLabel={t("Garder")}
           variant="success"
         >
           <Check className="h-7 w-7" strokeWidth={2.5} />
@@ -249,6 +251,7 @@ function ActionButton({
 }
 
 function EmptyState({ filtered, onShowAll }: { filtered: boolean; onShowAll: () => void }) {
+  const t = useT();
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -258,8 +261,8 @@ function EmptyState({ filtered, onShowAll }: { filtered: boolean; onShowAll: () 
       <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-success/20 to-success/5">
         <Check className="h-10 w-10 text-success" strokeWidth={2.2} />
       </div>
-      <h3 className="my-5 text-2xl font-semibold">{filtered ? "Aucun média dans ce filtre" : "Tout est trié"}</h3>
-      {filtered ? <Button onClick={onShowAll}>Voir tous les médias</Button> : <GalleryImport />}
+      <h3 className="my-5 text-2xl font-semibold">{t(filtered ? "Aucun média dans ce filtre" : "Tout est trié")}</h3>
+      {filtered ? <Button onClick={onShowAll}>{t("Voir tous les médias")}</Button> : <GalleryImport />}
     </motion.div>
   );
 }

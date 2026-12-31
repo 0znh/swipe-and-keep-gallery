@@ -1,3 +1,4 @@
+import { translate } from "./i18n";
 export type MediaKind = "photo" | "video" | "screenshot";
 
 export interface MediaItem {
@@ -20,7 +21,7 @@ export function fileKind(file: Pick<File, "type" | "name">): MediaKind | undefin
 }
 
 export function formatMediaSize(sizeMB: number) {
-  if (sizeMB < 1) return `${Math.max(1, Math.round(sizeMB * 1024))} Ko`;
-  if (sizeMB >= 1024) return `${(sizeMB / 1024).toFixed(1)} Go`;
-  return `${sizeMB.toFixed(1)} Mo`;
+  if (sizeMB < 1) return `${Math.max(1, Math.round(sizeMB * 1024))} ${translate("Ko")}`;
+  if (sizeMB >= 1024) return `${(sizeMB / 1024).toFixed(1)} ${translate("Go")}`;
+  return `${sizeMB.toFixed(1)} ${translate("Mo")}`;
 }
