@@ -146,6 +146,7 @@ export function translate(text: string, vars: Record<string, string | number> = 
 }
 
 function initialLang(): Lang {
+  if (typeof window === "undefined") return "fr"; // server render matches <html lang="fr">
   try {
     const saved = localStorage.getItem("sp-lang");
     const code = saved ?? navigator.language.slice(0, 2);
