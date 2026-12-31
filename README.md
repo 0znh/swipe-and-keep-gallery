@@ -1,4 +1,4 @@
-# SwipePhoto
+# SwipePhoto : App
 
 Triez vos photos et vidéos d'un geste : à droite on garde, à gauche on met à la corbeille. Rien n'est supprimé de la galerie sans votre confirmation.
 
