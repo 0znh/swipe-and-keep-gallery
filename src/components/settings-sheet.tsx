@@ -96,6 +96,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         <footer className="mt-8 border-t border-border pt-6 text-center text-xs text-muted-foreground">
           <p className="font-medium">Dev by 0znh</p>
           <p className="mt-1">Discord : 0znh</p>
+          <p className="mt-3">{t("Application développée essentiellement avec Claude et Lovable.")}</p>
         </footer>
       </div>
     </motion.section>

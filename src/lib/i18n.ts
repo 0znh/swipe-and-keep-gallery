@@ -135,6 +135,7 @@ export const TEXTS: Record<string, [string, string]> = {
   "Impossible de lire la galerie. Vérifiez les autorisations Android.": ["Could not read the gallery. Check Android permissions.", "No se pudo leer la galería. Revisa los permisos de Android."],
   "La confirmation de suppression nécessite Android 11 ou plus récent.": ["Deletion confirmation requires Android 11 or newer.", "La confirmación de eliminación requiere Android 11 o posterior."],
   "Suppression non vérifiée. Les médias restent dans la corbeille.": ["Deletion not verified. The items stay in the trash.", "Eliminación no verificada. Los archivos siguen en la papelera."],
+  "Application développée essentiellement avec Claude et Lovable.": ["App built mainly with Claude and Lovable.", "Aplicación desarrollada principalmente con Claude y Lovable."],
   "Ko": ["KB", "KB"],
   "Mo": ["MB", "MB"],
   "Go": ["GB", "GB"],

@@ -51,4 +51,4 @@ npm install
 npm run dev
 ```
 
-Projet créé avec [Lovable](https://lovable.dev).
+Application développée essentiellement avec [Claude](https://claude.ai) et [Lovable](https://lovable.dev).
