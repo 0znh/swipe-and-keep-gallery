@@ -1,0 +1,54 @@
+name: Verify (temporary)
+on:
+  push:
+    branches: [verify]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - run: |
+          mkdir -p out ui
+          npm install >/dev/null
+          set +e
+          npx tsc --noEmit > out/tsc.txt 2>&1; echo "tsc=$?" >> out/status.txt
+          bun test src > out/test.txt 2>&1; echo "test=$?" >> out/status.txt
+          npm run build:native >/dev/null 2>&1; echo "build=$?" >> out/status.txt
+          node scripts/package-native-assets.mjs; echo "assets=$?" >> out/status.txt
+          sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1
+          g(){ ffmpeg -loglevel error -y -f lavfi -i testsrc=size=320x240:rate=25 -f lavfi -i sine=frequency=440:sample_rate=44100 -t 5 "$@"; }
+          g -c:v libx264 -c:a aac a.mp4; g -c:v libx264 -c:a aac -ac 2 b.mov; g -c:v libx264 -c:a pcm_s16le c.mov; g -c:v libvpx -c:a libopus d.webm
+          (cd ui && npm init -y >/dev/null && npm install --silent playwright)
+          python3 -m http.server 4173 -d dist/client >/dev/null 2>&1 &
+          sleep 2
+          cat > ui/t.cjs <<'JS'
+          const { chromium } = require("playwright");
+          const { execSync } = require("child_process");
+          (async () => {
+            const browser = await chromium.launch({ channel: "chrome" });
+            for (const file of ["a.mp4", "b.mov", "c.mov", "d.webm"]) {
+              const page = await browser.newPage({ locale: "fr-FR", acceptDownloads: true });
+              try {
+                await page.goto("http://localhost:4173/");
+                await page.getByRole("button", { name: "Paramètres" }).click();
+                await page.locator('input[accept^="video/*,.mp4"]').setInputFiles(file);
+                const save = page.getByRole("button", { name: "Enregistrer / partager le MP3" });
+                await save.waitFor({ timeout: 60000 });
+                const [download] = await Promise.all([page.waitForEvent("download"), save.click()]);
+                await download.saveAs(file + ".mp3");
+                console.log(file, execSync(`ffprobe -v error -show_entries stream=codec_name:format=duration -of csv=p=0 ${file}.mp3`).toString().replace(/\n/g, " "));
+              } catch (e) { console.log(file, "FAIL", e.message.split("\n")[0]); }
+              await page.close();
+            }
+            await browser.close();
+          })();
+          JS
+          NODE_PATH=ui/node_modules node ui/t.cjs > out/conv.txt 2>&1
+          git config user.name github-actions; git config user.email actions@github.com
+          git checkout -q -b verify-result && git add -f out && git commit -qm "Results" && git push -qf origin verify-result
