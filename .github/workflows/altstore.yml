@@ -1,0 +1,29 @@
+name: Update AltStore source
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Rebuild altstore.json from the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/release.json"
+          url=$(jq -r '[.assets[] | select(.name | endswith(".ipa"))][0].browser_download_url // empty' "$RUNNER_TEMP/release.json")
+          [ -n "$url" ] || { echo "No .ipa in the latest release"; exit 0; }
+          curl -fsSL -o "$RUNNER_TEMP/app.ipa" "$url"
+          python3 scripts/update-altstore.py "$RUNNER_TEMP/app.ipa" "$url" "$(jq -r .published_at "$RUNNER_TEMP/release.json")"
+          git add altstore.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Update AltStore source"
+          git push -q origin main

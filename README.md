@@ -19,6 +19,14 @@ Les fichiers sont publiés dans les [Releases](https://github.com/0znh/swipe-and
 - **Android** : ouvrir le fichier `.apk`. Une version de test déjà installée doit être désinstallée avant d'installer une nouvelle.
 - **iPhone** : l'`.ipa` n'est pas signé. L'installer avec [Sideloadly](https://sideloadly.io) et votre identifiant Apple. Avec un compte gratuit, il faut le réinstaller tous les 7 jours.
 
+## AltStore
+
+Dans AltStore : **Sources → +**, puis collez cette adresse :
+
+```
+https://raw.githubusercontent.com/0znh/swipe-and-keep-gallery/main/altstore.json
+```
+
 ## Compiler
 
 | Version | Comment |

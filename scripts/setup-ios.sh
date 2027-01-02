@@ -9,3 +9,7 @@ P=ios/App/App/Info.plist
 /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Pour filmer une vidéo à convertir.'" "$P"
 /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Pour enregistrer le son de la vidéo filmée.'" "$P"
 /usr/libexec/PlistBuddy -c "Add :PHPhotoLibraryPreventAutomaticLimitedAccessAlert bool true" "$P"
+
+# AltStore reads the version from the app: keep it equal to src/lib/version.ts.
+V=$(sed -n 's/.*APP_VERSION = "\([^"]*\)".*/\1/p' src/lib/version.ts)
+/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $V" "$P"

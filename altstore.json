@@ -1,0 +1,35 @@
+{
+  "name": "SwipePhoto",
+  "subtitle": "Triez votre galerie en swipant",
+  "iconURL": "https://raw.githubusercontent.com/0znh/swipe-and-keep-gallery/main/public/favicon.png",
+  "website": "https://github.com/0znh/swipe-and-keep-gallery",
+  "apps": [
+    {
+      "name": "SwipePhoto",
+      "bundleIdentifier": "app.lovable.swipephoto",
+      "developerName": "0znh",
+      "subtitle": "Swipez pour garder ou supprimer",
+      "localizedDescription": "Triez vos photos et vidéos d'un geste et convertissez des MP4 en MP3. Développée essentiellement avec Claude et Lovable.",
+      "iconURL": "https://raw.githubusercontent.com/0znh/swipe-and-keep-gallery/main/public/favicon.png",
+      "category": "photo-video",
+      "versions": [
+        {
+          "version": "1.0",
+          "buildVersion": "1",
+          "date": "2027-01-01T00:16:09Z",
+          "downloadURL": "https://github.com/0znh/swipe-and-keep-gallery/releases/download/v1.1/SwipePhotov1.1.ipa",
+          "size": 1435054,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "Pour filmer une vidéo à convertir.",
+          "NSMicrophoneUsageDescription": "Pour enregistrer le son de la vidéo filmée.",
+          "NSPhotoLibraryUsageDescription": "SwipePhoto affiche vos photos et vidéos pour les trier, et supprime celles que vous confirmez."
+        }
+      }
+    }
+  ]
+}
