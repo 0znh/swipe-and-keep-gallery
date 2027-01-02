@@ -6,6 +6,7 @@ import { Trash2, RotateCcw, Sparkles, Trash } from "lucide-react";
 import { useSortStore, daysLeft, formatDate, TRASH_DAYS_TOTAL } from "@/lib/sort-store";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { useMediaSrc } from "@/hooks/use-media-src";
 import type { MediaItem } from "@/lib/media";
 import { confirmedTrashDeletion } from "@/lib/trash-deletion";
@@ -85,7 +86,7 @@ export function TrashSheet({ open, onClose }: Props) {
                 </div>
               </div>
             </div>
-            <p className="px-6 pb-4 text-xs text-muted-foreground">{hasOriginals ? t("{os} demandera votre confirmation pour supprimer les originaux. Un refus conserve les médias ici.", { os: nativeOS() }) : t("Les originaux de la galerie restent intacts.")}</p>
+            <p className="px-6 pb-4 text-xs text-muted-foreground">{hasOriginals || (trashed.length === 0 && Capacitor.isNativePlatform()) ? t("{os} demandera votre confirmation pour supprimer les originaux. Un refus conserve les médias ici.", { os: nativeOS() }) : t("Ces médias sont des copies importées : les supprimer ici n’efface pas les fichiers d’origine.")}</p>
             {confirming && <div role="alertdialog" aria-label={t("Vider la corbeille")} className="border-y border-border px-6 py-4">
               <p className="mb-3 text-sm">{hasOriginals ? t("Demander à {os} de supprimer les originaux de cette corbeille ({n} médias) ?", { os: nativeOS(), n: trashed.length }) : t("Supprimer les {n} copies de cette corbeille ? Cette action est irréversible.", { n: trashed.length })}</p>
               <div className="flex flex-wrap gap-2"><Button disabled={deleting} variant="outline" onClick={() => setConfirming(false)}>{t("Annuler la suppression")}</Button><Button disabled={deleting} variant="destructive" onClick={deleteAll}>{deleting ? t("En attente d’{os}…", { os: nativeOS() }) : t("Confirmer la suppression")}</Button></div>

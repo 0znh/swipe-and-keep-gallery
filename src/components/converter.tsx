@@ -25,13 +25,13 @@ export function Converter() {
     } finally { setPercent(null); }
   };
   return <div>
-    <input ref={input} type="file" accept="video/*,.mp4,.mov,.m4v" className="hidden" onChange={(event) => {
+    <input ref={input} type="file" accept="video/*,.mp4,.mov,.m4v,.3gp,.webm,.mkv" className="hidden" onChange={(event) => {
       const file = event.currentTarget.files?.[0];
       event.currentTarget.value = "";
       if (file) void convert(file);
     }} />
     <Button variant="outline" className="w-full justify-between" disabled={percent !== null} onClick={() => input.current?.click()}>
-      <span className="flex items-center gap-2"><Music className="size-4" />{percent === null ? t("Convertir une vidéo MP4 en MP3") : t("Conversion… {n} %", { n: percent })}</span>
+      <span className="flex items-center gap-2"><Music className="size-4" />{percent === null ? t("Convertir une vidéo en MP3 (MP4, MOV…)") : t("Conversion… {n} %", { n: percent })}</span>
       {percent !== null && <LoaderCircle className="size-4 animate-spin" />}
     </Button>
     {result && <Button className="mt-2 w-full" onClick={() => saveMp3(result.blob, result.name).catch(() => toast.error(t("Impossible d’enregistrer le MP3.")))}>

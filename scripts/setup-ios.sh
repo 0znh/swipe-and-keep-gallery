@@ -13,3 +13,8 @@ P=ios/App/App/Info.plist
 # AltStore reads the version from the app: keep it equal to src/lib/version.ts.
 V=$(sed -n 's/.*APP_VERSION = "\([^"]*\)".*/\1/p' src/lib/version.ts)
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $V" "$P"
+
+# Replace Capacitor's default icon with the SwipePhoto one.
+I=ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+[ -f "$I" ] || { echo "App icon not found: $I"; exit 1; }
+cp resources/icon-ios.png "$I"

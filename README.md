@@ -8,7 +8,7 @@ Triez vos photos et vidéos d'un geste : à droite on garde, à gauche on met à
 
 - Galerie native sur Android (11 ou plus récent) et iOS (15 ou plus récent), y compris les médias stockés sur iCloud
 - Filtres photos, vidéos, captures d'écran, favoris, annulation, mode rapide, statistiques
-- Conversion MP4 vers MP3 sur le téléphone
+- Conversion de vidéos (MP4, MOV…) en MP3 sur le téléphone
 - Français, English, Español, thème clair ou sombre
 - Vérification des mises à jour
 
