@@ -14,6 +14,14 @@
       "category": "photo-video",
       "versions": [
         {
+          "version": "1.2.0",
+          "buildVersion": "1",
+          "date": "2027-01-02T08:27:07Z",
+          "downloadURL": "https://github.com/0znh/swipe-and-keep-gallery/releases/download/v1.2.0/SwipePhoto-1.2.0.ipa",
+          "size": 1440295,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.0",
           "buildVersion": "1",
           "date": "2027-01-01T00:16:09Z",
