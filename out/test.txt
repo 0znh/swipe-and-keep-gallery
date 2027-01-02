@@ -1,0 +1,42 @@
+bun test v1.5.0 (9749a871a)
+
+::group::src/lib/back-stack.test.js:
+(pass) Android Back > closes only the most recently opened window [0.20ms]
+(pass) Android Back > returns to the preceding menu after a window closes [0.07ms]
+(pass) Android Back > does nothing on the main screen after the last window closes [0.03ms]
+
+::endgroup::
+
+::group::src/lib/trash-deletion.test.js:
+(pass) Android confirmed original deletion > refusal retains photos and videos in app trash [0.41ms]
+(pass) Android confirmed original deletion > system failure retains photos and videos [0.11ms]
+(pass) Android confirmed original deletion > only verified deleted originals are removed [0.14ms]
+(pass) Android confirmed original deletion > emptyTrash cannot bypass system confirmation for originals [0.22ms]
+(pass) Android confirmed original deletion > native original references survive 30-day expiration [0.15ms]
+(pass) Android confirmed original deletion > partial deletion preserves remaining trash and its undo [0.15ms]
+(pass) Android confirmed original deletion > large deletion stops on refusal and keeps earlier verified results [1.63ms]
+
+::endgroup::
+
+::group::src/lib/features.test.js:
+(pass) versions and translations > compares numerically [0.17ms]
+(pass) versions and translations > translates and fills variables [0.13ms]
+
+::endgroup::
+
+::group::src/lib/sort-store.test.js:
+(pass) personal gallery rules > starts without demo media [0.04ms]
+(pass) personal gallery rules > accepts both personal photos and videos [0.21ms]
+(pass) personal gallery rules > filtering videos does not skip unsorted photos [0.28ms]
+(pass) personal gallery rules > undo returns the trashed file and its favorite [0.18ms]
+(pass) personal gallery rules > restore returns a file from app trash [0.18ms]
+(pass) personal gallery rules > delete all clears trash and prevents undo resurrection but keeps other files [0.10ms]
+(pass) personal gallery rules > trash expires at 30 days and not at 29 days [0.25ms]
+(pass) personal gallery rules > adding media preserves prior decisions and ignores duplicates [0.10ms]
+
+::endgroup::
+
+ 20 pass
+ 0 fail
+ 40 expect() calls
+Ran 20 tests across 4 files. [18.00ms]
